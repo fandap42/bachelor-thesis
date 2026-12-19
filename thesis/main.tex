@@ -1,0 +1,51 @@
+﻿\documentclass[12pt,a4paper]{report} 
+\usepackage{makra}
+%TC:fileinclude \import dir,file
+
+\usepackage[top=25mm,bottom=25mm,right=25mm,left=30mm,head=12.5mm,foot=12.5mm]{geometry}
+\setlist[itemize]{noitemsep, topsep=0pt}
+\setlist[enumerate]{noitemsep, topsep=0pt}
+%\setlist[description]{noitemsep, topsep=0pt}
+
+
+
+\linespread{1.2}
+\parindent=0pt
+\parskip=11pt
+
+\def\NazevPrace{Porušení předpokladů testů o střední hodnotě z normálního rozdělení}
+\def\TypPrace{BAKALÁŘSKÁ PRÁCE}
+\def\Autor{František Pavlík}
+\def\Vedouci{Ing. Ondřej Vozár, Ph.D.}
+\def\Program{Matematické metody v ekonomii}
+\def\Specializace{Datové analýzy a modelování}
+\def\Datum{Praha, květen 2025}
+\import{kapitoly/}{zacatek}
+
+\begin{document}
+
+\import{template/}{titulka}
+
+\import{kapitoly/}{00uvod}
+
+\import{kapitoly/}{03teorie1}
+\import{kapitoly/}{04teorieTesty}
+
+\import{kapitoly/}{05popis_simulaci}
+\import{kapitoly/}{06simulace_norm}
+\import{kapitoly/}{07Simulace_rozptyl}
+\import{kapitoly/}{08silofunkce}
+
+
+\import{kapitoly/}{99zaver}
+
+
+\newpage
+
+\printbibliography[title={Použitá literatura},heading={bibintoc}]
+
+\newpage
+
+\import{kapitoly/}{prilohy}
+
+\end{document}

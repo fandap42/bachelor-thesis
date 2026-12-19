@@ -1,0 +1,488 @@
+---
+title: "Nenormální rozdělení"
+author: "František Pavlík"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r include=FALSE}
+library(tidyverse)
+library(knitr)
+library(sn)
+library(truncnorm)
+options(scipen=5)
+
+set.seed(42)
+```
+
+# Testovani Rozdělení
+
+```{r}
+
+# Mildly, Moderately, Strongly Skewed (via Skew-Normal)
+mild_skew <- rsn(1000, xi = 0, omega = 1, alpha = 2)  # Mild
+moderate_skew <- rsn(1000, xi = 0, omega = 1, alpha = 5)  # Moderate
+strong_skew <- rsn(1000, xi = 0, omega = 1, alpha = 10)  # Strong
+
+# Short-tailed (Truncated Normal)
+short_tailed <- rtruncnorm(1000, a = -2, b = 2, mean = 0, sd = 1)
+long_tailed <- rt(1000, df = 2)  # Strongly heavy-tailed
+
+lambda <- 6  # Síla transformace
+X <- rnorm(1000)
+long_tailed <- X + lambda * X^3  # Třetí mocnina protáhne ocasy
+
+
+hist(mild_skew, breaks = 100)
+hist(moderate_skew, breaks = 100)
+hist(strong_skew, breaks = 100)
+
+hist(short_tailed, breaks = 100)
+hist(long_tailed, breaks = 100)
+
+
+```
+
+
+# Funkce
+
+```{r}
+# Dvou vyber student
+
+base_line <- function(pocet, interval_spoleh, welch) {
+  
+  sample1 <- rnorm(pocet, 0, 1)
+  sample2 <- rnorm(pocet, 0, 1)
+  
+  interval<- t.test(sample1, sample2, var.equal = welch, conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+  
+}
+
+
+skewed_dvou <- function(pocet, skewed, interval_spoleh, welch) {
+  
+  sample1 <- rsn(pocet, xi = 0, omega = 1, alpha = skewed)
+  sample2 <- rsn(pocet, xi = 0, omega = 1, alpha = skewed)
+  interval<- t.test(sample1, sample2, var.equal = welch,
+                    conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+short_tailed_dvou <- function(pocet, interval_spoleh, welch) {
+  
+  sample1 <- rtruncnorm(pocet, a = -2, b = 2, mean = 0, sd = 1)
+  sample2 <- rtruncnorm(pocet, a = -2, b = 2, mean = 0, sd = 1)
+  interval<- t.test(sample1, sample2, var.equal = welch,
+                    conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+long_tailed_dvou <- function(pocet, interval_spoleh, welch) {
+  
+  lambda <- 6  # Síla transformace
+  X <- rnorm(pocet)
+  sample1 <- X + lambda * X^3
+  
+  X <- rnorm(pocet)
+  sample2 <- X + lambda * X^3
+  
+  interval<- t.test(sample1, sample2, var.equal = welch,
+                    conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+```
+
+```{r}
+# Permutace
+
+permutace_skewed <- function(pocet, skewed, n = 1000) {
+  
+  sample1 <- rsn(pocet, xi = 0, omega = 1, alpha = skewed)
+  sample2 <- rsn(pocet, xi = 0, omega = 1, alpha = skewed)
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet]) - mean(full_sample[(pocet+1):(pocet+pocet)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+permutace_short <- function(pocet, n = 1000) {
+  
+  sample1 <- rtruncnorm(pocet, a = -2, b = 2, mean = 0, sd = 1)
+  sample2 <- rtruncnorm(pocet, a = -2, b = 2, mean = 0, sd = 1)
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet]) - mean(full_sample[(pocet+1):(pocet+pocet)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+
+permutace_long <- function(pocet, n = 1000) {
+  
+  lambda <- 6  # Síla transformace
+  X <- rnorm(pocet)
+  sample1 <- X + lambda * X^3
+  
+  X <- rnorm(pocet)
+  sample2 <- X + lambda * X^3
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet]) - mean(full_sample[(pocet+1):(pocet+pocet)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+permutace_norm <- function(pocet, n = 1000) {
+  
+  sample1 <- rnorm(pocet)
+  sample2 <- rnorm(pocet)
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet]) - mean(full_sample[(pocet+1):(pocet+pocet)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+```
+
+```{r}
+pocet <- c(5, 10, 25, 50, 100)
+parametry_skew <- c(2,5,10)
+```
+
+
+
+# 5 % hladina
+
+## Dvou vyber student
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+welch_TF <- T
+interval_spoleh <- 0.95
+
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_dvou(pocet[i], parametry_skew[j],interval_spoleh, welch_TF)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line(pocet, interval_spoleh, welch_TF)))
+}
+
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Dvou student, jine rozdělení, 5 %")
+
+
+
+```
+
+## Welch
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+welch_TF <- F
+interval_spoleh <- 0.95
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_dvou(pocet[i], parametry_skew[j],interval_spoleh, welch_TF)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line(pocet, interval_spoleh, welch_TF)))
+}
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Welch, jine rozdeleni, 5 %")
+
+```
+
+## Permutace
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+interval_spoleh <- 0.95
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, permutace_skewed(pocet[i], parametry_skew[j]))>(1-interval_spoleh))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, permutace_long(pocet[i]))>(1-interval_spoleh))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, permutace_short(pocet[i]))>(1-interval_spoleh))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, permutace_norm(pocet[i]))>(1-interval_spoleh))
+}
+
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Permutace, jine rozdeleni, 5 %")
+
+```
+
+# 1 % hladina
+
+## Dvou vyber student
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+welch_TF <- T
+interval_spoleh <- 0.99
+
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_dvou(pocet[i], parametry_skew[j],interval_spoleh, welch_TF)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line(pocet, interval_spoleh, welch_TF)))
+}
+
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Dvou student, jine rozdělení, 1 %")
+
+
+
+```
+
+## Welch
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+welch_TF <- F
+interval_spoleh <- 0.99
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_dvou(pocet[i], parametry_skew[j],interval_spoleh, welch_TF)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line(pocet, interval_spoleh, welch_TF)))
+}
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Welch, jine rozdeleni, 1 %")
+
+```
+
+## Permutace
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+interval_spoleh <- 0.99
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, permutace_skewed(pocet[i], parametry_skew[j]))>(1-interval_spoleh))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, permutace_long(pocet[i]))>(1-interval_spoleh))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, permutace_short(pocet[i]))>(1-interval_spoleh))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, permutace_norm(pocet[i]))>(1-interval_spoleh))
+}
+
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Permutace, jine rozdeleni, 1 %")
+
+```
+
+# 10 % hladina
+
+## Dvou vyber student
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+welch_TF <- T
+interval_spoleh <- 0.9
+
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_dvou(pocet[i], parametry_skew[j],interval_spoleh, welch_TF)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line(pocet, interval_spoleh, welch_TF)))
+}
+
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Dvou student, jine rozdělení, 10 %")
+
+
+
+```
+
+## Welch
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+welch_TF <- F
+interval_spoleh <- 0.9
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_dvou(pocet[i], parametry_skew[j],interval_spoleh, welch_TF)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tailed_dvou(pocet[i], interval_spoleh, welch_TF)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line(pocet, interval_spoleh, welch_TF)))
+}
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Welch, jine rozdeleni, 10 %")
+
+```
+
+## Permutace
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+interval_spoleh <- 0.9
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, permutace_skewed(pocet[i], parametry_skew[j]))>(1-interval_spoleh))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, permutace_long(pocet[i]))>(1-interval_spoleh))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, permutace_short(pocet[i]))>(1-interval_spoleh))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, permutace_norm(pocet[i]))>(1-interval_spoleh))
+}
+
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Permutace, jine rozdeleni, 10 %")
+
+```

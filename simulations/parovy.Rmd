@@ -1,0 +1,199 @@
+---
+title: "Párový"
+output: html_document
+date: "2025-03-06"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r include=FALSE}
+library(tidyverse)
+library(knitr)
+library(sn)
+library(truncnorm)
+options(scipen=5)
+
+set.seed(42)
+```
+
+```{r}
+pocet <- c(5, 10, 25, 50, 100)
+parametry_skew <- c(2,5,10)
+```
+
+# Skewed
+
+```{r}
+
+skewed_par <- function(pocet, skewed, interval_spoleh) {
+  
+  sample1 <- rsn(pocet, xi = 0, omega = 1, alpha = skewed)
+  sample2 <- rsn(pocet, xi = 0, omega = 1, alpha = skewed)
+  interval<- t.test(sample1, sample2, paired = T,
+                    conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+
+
+```
+
+
+# Short tail
+
+```{r}
+
+short_tail_par <- function(pocet, interval_spoleh) {
+  
+  sample1 <- rtruncnorm(pocet, a = -2, b = 2, mean = 0, sd = 1)
+  sample2 <- rtruncnorm(pocet, a = -2, b = 2, mean = 0, sd = 1)
+  interval<- t.test(sample1, sample2, paired = T,
+                    conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+
+```
+
+
+# Long tail
+
+```{r}
+
+long_tailed_par <- function(pocet, interval_spoleh) {
+  
+  lambda <- 6  # Síla transformace
+  X <- rnorm(pocet)
+  sample1 <- X + lambda * X^3
+  
+  X <- rnorm(pocet)
+  sample2 <- X + lambda * X^3
+  
+  interval<- t.test(sample1, sample2, paired = T,
+                    conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+
+
+```
+
+# Norm nor
+
+```{r}
+base_line_par <- function(pocet, interval_spoleh) {
+  
+  sample1 <- rnorm(pocet, 0, 1)
+  sample2 <- rnorm(pocet, 0, 1)
+  
+  interval<- t.test(sample1, sample2, paired = T, conf.level = interval_spoleh)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+  
+}
+```
+
+
+
+# 5 %
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+interval_spoleh <- 0.95
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_par(pocet[i], parametry_skew[j],interval_spoleh)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_par(pocet[i], interval_spoleh)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tail_par(pocet[i], interval_spoleh)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line_par(pocet, interval_spoleh)))
+}
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Párový, 5 %")
+
+```
+
+
+# 1 %
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+interval_spoleh <- 0.99
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_par(pocet[i], parametry_skew[j],interval_spoleh)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_par(pocet[i], interval_spoleh)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tail_par(pocet[i], interval_spoleh)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line_par(pocet, interval_spoleh)))
+}
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Párový, 1 %")
+
+```
+
+
+# 10 %
+
+```{r}
+vysledky <- array(0, dim = c(5,6))
+interval_spoleh <- 0.9
+
+
+for (i in 1:length(pocet)) {
+  for (j in 1:3) {
+    vysledky[i, j] <- mean(replicate(1000, skewed_par(pocet[i], parametry_skew[j],interval_spoleh)))
+  }
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,4] <- mean(replicate(1000, long_tailed_par(pocet[i], interval_spoleh)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,5] <- mean(replicate(1000, short_tail_par(pocet[i], interval_spoleh)))
+}
+
+for (i in 1:length(pocet)) {
+    vysledky[i,6] <- mean(replicate(1000, base_line_par(pocet, interval_spoleh)))
+}
+
+colnames(vysledky) <- c("Mild", "Moderate", "Strong", "Long-tail", "Short-tail", "Normální")
+rownames(vysledky) <- pocet
+kable(vysledky, caption = "Párový, 10 %")
+
+```
+
+
+
+
+

@@ -1,0 +1,33 @@
+\newpage
+\tocchap{Závěr}
+
+Cílem této bakalářské práce bylo analyzovat dopady porušení předpokladů normality a~shodnosti rozptylů na vlastnosti statistických testů o~střední hodnotě a~ověřit spolehlivost doporučovaných alternativních metod prostřednictvím simulační studie. Teoretická část práce shrnula klíčové pravděpodobnostní rozdělení a~předpoklady parametrických testů s~důrazem na jednovýběrový a~dvouvýběrový t-test, Welchův~test a~permutační test. Praktická část práce pak pomocí rozsáhlých simulací kvantifikovala důsledky porušení těchto předpokladů a~ověřila spolehlivost a~citlivost jednotlivých testovacích metod v~různých situacích.
+
+
+Výsledky simulační studie ukázaly, že klasické t-testy jsou relativně spolehlivé vůči~porušením normality za podmínky dostatečné velikosti výběru ($n > 50$). V~takových případech tyto testy postačí, protože se chyby prvního druhu příliš neodchylují od zvolené hladiny významnosti. Pokud jsou však výběry malé, původ výběru ze zkoseného rozdělení a~z~rozdělení s~těžkými konci, komplikuje interpretaci výsledků klasických t-testů.
+
+Původ výběru ze zkoseného rozdělení představuje problém pro spolehlivost pouze jednovýběrového t-testu. Párový, dvouvýběrový a~Welchův~test vychází z~rozdílu dvou výběrů, díky čemuž nejsou citlivé na nesymetrická rozdělení. Při~testování výběrů s~těžkými konci jsou za dostatečně malé velikosti výběrů nespolehlivé všechny klasické testy a~autor doporučuje využít permutačního testu, který při~porušení předpokladu normality obstál ve všech případech i~při~nízké velikosti výběrů. Permutační test není alternativou jednovýběrového t-testu, který byl při~porušení normality nespolehlivý a~autor doporučuje k~jeho výsledkům v~případech popsaných výše přistupovat s~opatrností.
+
+V~případech neshodnosti rozptylů výběrů shledal autor klasický dvouvýběrový t-test jako velmi nespolehlivý, a~to zejména při~velkých rozdílech velikostí testovaných výběrů. Nespolehlivý byl i~při~větších velikostech výběrů. Permutační test na rozdílnou velikost výběrů a~neshodnost jejich rozptylů reaguje stejně jako dvouvýběrový t-test. Welchův~test shodnost rozptylů nepředpokládá a~v~souladu s~teoretickými očekáváními, si udržuje svoji přesnost ve všech simulacích zkoumajících rozdílné rozptyly.
+
+Pro volbu vhodného testu o~střední hodnotě je klíčová znalost dat. Shodnost rozptylů je vhodné ověřit pomocí statistických testů. Při~porušení tohoto předpokladu je nejvhodnější Welchův~test. V~případě nenormálně rozdělených dat poskytují klasické testy spolehlivé výsledky pouze při~dostatečné velikosti výběru. Pokud je známé, že data výrazně nerespektují normální rozdělení autor považuje za vhodné zvážit využití permutačního testu, jehož nevýhodou je výpočetní náročnost. Spolehlivost permutačního testu velmi negativně ovlivňuje porušení shodnosti rozptylů, což komplikuje jeho univerzální využitelnost.
+Obecně autor doporučuje využít Welchova testu, jelikož je za dostatečné velikosti výběrů (více než 100 pozorování) spolehlivý ve všech zkoumaných scénářích.
+
+Posledním důležitým předpokladem, jehož porušení autor neprozkoumal je nezávislost výběrů. Testování závislých pozorování může negativně ovlivnit platnost a~spolehlivost testů.
+Výsledky této práce ukazují důležitost ověření předpokladů používaného testu, jelikož správná volba testu zaručí spolehlivé a~dobře interpretovatelné výsledky. Do budoucna by bylo možné práci rozšířit o~studium porušení předpokladu nezávislosti výběru, nebo se zaměřit na různé další odchylky, jako jsou extrémně odlehlé hodnoty. Také by bylo přínosné zahrnout do simulační studie jiné typy neparametrických testů nebo porovnat účinnost testů pomocí reálných datových souborů.
+
+%Výsledky simulační studie ukázaly, že jednovýběrový t-test a~párový t-test nejsou významně citlivé vůči~mírnému porušení předpokladu normality, a~to zejména při~dostatečně velké velikosti výběru. Nicméně v~případě silného zkosení nebo v~případě původu výběru z~rozdělení s~těžkými konci docházelo k~nadhodnocování nebo podhodnocování chyby prvního druhu.
+
+%Dvouvýběrový t-test se ukázal být robustnější vůči~porušení normality než jeho jednovýběrová varianta, ale stále byl nepřesný při~malé velikosti výběrů a~jejich původu z~rozdělení s~těžkými konci. Tuto vlastnost s~dvouvýběrovým t-testem sdílel i~test Welchův, který byl citlivý na stejnou variantu porušení předpokladu normality, avšak dvouvýběrový t-test citlivě reagoval na neshodnost rozptylů mezi výběry. Welchův~test, který předpoklad shody rozptylů nevyžaduje, prokázal vysokou spolehlivost i~v~případech výrazně odlišných rozptylů, což potvrzuje jeho doporučení pro praktické použití v~těchto situacích.
+
+%Permutační test, který není odvozen na základě předpokladu normality a~shodnosti rozptylů, vykazoval nejlepší spolehlivost při~porušení předpokladu normality Nevýhodou těchto testů je však vyšší výpočetní náročnost, která může být limitujícím faktorem při~práci s~velkými soubory dat. Limitací permutačního testu je rozdílná velikost výběrů. Při~rozdílných rozptylech a~velikostech výběrů nedosahoval permutační test dobrých výsledků.
+
+%Důsledky porušení testů autor v~práci ilustroval pomocí silofunkcí, které se odkláněli od ideálního scénáře v~případech popsaných výše. Při~porušení předpokladu normality se nejlépe choval permutační test a~při~porušení předpokladu shodnosti rozptylů byl Welchův~test nejsilnějším.
+
+
+%Autor na základě simulační studie konstatuje, že při~mírném porušení předpokladů normálního rozdělení, a~zejména při~větších velikostech výběrů, klasické t-testy poskytují spolehlivé výsledky a~není nezbytné je nahrazovat alternativními metodami. Při~práci s~malými výběry, výrazným zkosením, odlehlými pozorováními nebo neshodnými rozptyly je však nutné zvážit použití robustnějších testovacích postupů, jako je Welchův~test nebo permutační testy.
+
+%Simulační studie byla provedena za specifických podmínek a~využívala specifických rozdělení. V~reálných aplikacích mohou data obsahovat extrémní odlehlé hodnoty nebo mohou mít rozdělení, které se nepodobá prozkoumaným. Posledním důležitým předpokladem, jehož porušení autor neprozkoumal je nezávislost výběrů. Závislost pozorování může negativně ovlivnit platnost a~spolehlivost testů.
+
+
+%Výsledky této práce ukazují důležitost ověření předpokladů používaného testu. Správná volba testu zaručí spolehlivé a~dobře interpretovatelné výsledky. Do budoucna by bylo možné práci rozšířit o~studium porušení předpokladu nezávislosti výběru, nebo se zaměřit na různé další odchylky, jako jsou extrémně odlehlé hodnoty. Také by bylo přínosné zahrnout do simulační studie jiné typy neparametrických testů nebo porovnat účinnost testů pomocí reálných datových souborů.

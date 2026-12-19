@@ -1,0 +1,180 @@
+\newpage
+
+\section{Předpoklad shodnosti rozptylů} \label{pred_rozptyl}
+
+Pro zachování jednoduchosti dvouvýběrového Studentova testu je velmi důležitý předpoklad shodnosti rozptylů dvou výběrů, které jsou testovány. Stejně jako u~normality výběru je časté, že tento předpoklad není možné splnit. Welchův~test je teoreticky i~výpočetně komplikovanější, ale nepředpokládá žádné specifické vlastnosti rozptylů. Permutační test také není zatížen předpokladem na shodnost rozptylů, ale princip jeho fungování by mohl zapříčinit  nižší obecnou přesnost a~spolehlivost testu v~porovnání s~Welchovým testem. 
+
+Metodologie simulací zahrnovala generování dvojic nezávislých výběrů z~normálních rozdělení lišících se rozptylem a~velikostí výběru. Pro generování těchto výběrů autor využil funkci \textit{rnorm}. Parametr $n$ této funkce určuje velikost výběru a~parametry $mean$ a~$sd$ umožňují generovat výběry z~normálních rozdělení s~různými středními hodnotami a~rozptyly. Střední hodnotu normálních rozdělení autor zachoval ve všech případech nulovou, parametr $mean$ je tedy ve všech případech 0. Tím je zapříčiněna platnost nulové hypotézy (za dostatečné velikosti výběrů a~dostatečném počtu opakování) a~proto je možné simulovat chybu prvního druhu \parencite{R_stats}. Autor generoval 5 různých kombinací výběrů s~poměry rozptylů $\sigma_2 / \sigma_1 = 1/4 \ , 1/2, \ 1, \ 2 \ \text{a} \ 4$. Na rozdíl od simulací, které zkoumali důsledky porušení předpokladu normality, je pro následující simulace důležité kombinovat velikosti výběrů. Autor zvolil následující kombinace velikosti výběrů: 10 a~10, 10 a~20, 10 a~40, 100 a~100, 100 a~200, 100 a~400. Výsledné tabulky jsou interpretovatelné stejně jako výsledky minulých simulací. Testované hypotézy zůstaly také zachovány, autor tedy testuje shodnost středních hodnot výběrů. Testování této hypotézy autor provedl stejně jako v~kapitole \ref{normalita}, tedy pomocí funkce \textit{t.test}, jejíchž měnícími se parametry byly $conf.level$ a~$var.equal$. Nulové a~alternativní hypotézy jsou také shodné s~hypotézami v~předešlé kapitole.
+
+\subsubsection{Dvouvýběrový t-test}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 94.0 & 93.9 & 95.9 & 95.6 & 94.5 \\
+                        10  & 20  & 83.5 & 88.7 & 95.3 & 98.2 & 99.4 \\
+                        10  & 40  & 72.7 & 83.7 & 94.5 & 99.7 & 99.9 \\
+                        100 & 100 & 96.0 & 95.0 & 96.1 & 95.4 & 94.0 \\
+                        100 & 200 & 85.3 & 87.7 & 93.8 & 99.1 & 99.2 \\
+                        100 & 400 & 71.6 & 82.7 & 95.1 & 99.7 & 100.0 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti dvouvýběrového t-testu při~5\% hladině významnosti}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 98.6 & 98.7 & 99.1 & 98.8 & 98.2 \\
+                        10  & 20  & 93.7 & 97.1 & 99.0 & 99.7 & 100.0 \\
+                        10  & 40  & 83.4 & 92.3 & 98.9 & 100.0 & 100.0 \\
+                        100 & 100 & 99.2 & 99.2 & 99.2 & 98.9 & 99.3 \\
+                        100 & 200 & 95.8 & 96.0 & 98.6 & 99.6 & 99.9 \\
+                        100 & 400 & 82.6 & 94.1 & 98.9 & 99.9 & 100.0 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti dvouvýběrového t-testu při~1\% hladině významnosti}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 87.5 & 90.5 & 91.0 & 88.6 & 89.7 \\
+                        10  & 20  & 77.0 & 82.1 & 89.6 & 95.6 & 96.7 \\
+                        10  & 40  & 61.3 & 70.3 & 88.6 & 97.7 & 99.6 \\
+                        100 & 100 & 90.3 & 90.4 & 88.8 & 88.7 & 90.6 \\
+                        100 & 200 & 79.4 & 83.3 & 89.8 & 95.0 & 96.7 \\
+                        100 & 400 & 63.4 & 73.6 & 89.2 & 98.2 & 99.6 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti dvouvýběrového t-testu při~10\% hladině významnosti}
+\end{table}
+
+V~případě shodnosti rozptylů, tedy když je $\sigma_2^2 / \sigma_1^2 = 1$ nedochází k~porušení žádných předpokladů a~test si tedy zachovává spolehlivost. Výsledné procento je velmi blízké zvolené hladině významnosti. I~v~případě nízké nebo rozdílné velikosti výběrů nepozorujeme žádné odlehlejší hodnoty. Při~porušení předpokladů si test v~určitých případech stále zachovává svoji přesnost. Pokud došlo k~porušení předpokladu o~rovnosti rozptylů, test je stále spolehlivý v~případě stejné velikosti výběrů. V~případě rozdílné velikosti začíná být dvouvýběrový t-test nespolehlivý. Pokud je rozptyl prvního výběru větší, než rozptyl druhého, test zamítá nulovou hypotézu ve významně více případech, než je zvolená hladina významnosti. Pokud je rozptyl druhého výběru větší, dochází k~zamítání nulové hypotézy méně často. Hladiny významnosti mění velikosti odchylek od očekávané hodnoty 95 \%, ale veškeré trendy jsou totožné u~všech testovaných hladin významnosti. Dvouvýběrový t-test není vhodné využívat, pokud rozptyly testovaných výběrů nejsou shodné.
+
+
+
+\subsubsection{Welchův~test}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 95.0 & 94.2 & 95.7 & 95.8 & 95.0 \\
+                        10  & 20  & 94.7 & 96.2 & 95.2 & 94.1 & 95.1 \\
+                        10  & 40  & 95.7 & 94.5 & 94.6 & 95.4 & 94.7 \\
+                        100 & 100 & 95.4 & 94.6 & 95.8 & 95.5 & 95.5 \\
+                        100 & 200 & 95.1 & 94.1 & 95.5 & 96.3 & 95.0 \\
+                        100 & 400 & 94.8 & 95.3 & 94.9 & 94.5 & 94.5 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti Welchova testu při~5\% hladině významnosti}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 99.0 & 97.8 & 98.7 & 98.3 & 99.2 \\
+                        10  & 20  & 98.9 & 99.2 & 98.7 & 98.9 & 98.9 \\
+                        10  & 40  & 98.9 & 99.0 & 98.3 & 99.1 & 99.6 \\
+                        100 & 100 & 99.0 & 98.5 & 99.4 & 99.4 & 98.8 \\
+                        100 & 200 & 99.3 & 98.2 & 99.0 & 98.8 & 99.0 \\
+                        100 & 400 & 98.7 & 98.9 & 99.0 & 99.4 & 98.8 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti Welchova testu při~1\% hladině významnosti}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 89.9 & 90.1 & 89.8 & 90.2 & 88.7 \\
+                        10  & 20  & 89.7 & 89.9 & 90.4 & 89.6 & 90.1 \\
+                        10  & 40  & 89.8 & 90.5 & 91.0 & 89.0 & 89.6 \\
+                        100 & 100 & 89.6 & 91.1 & 90.2 & 91.7 & 89.4 \\
+                        100 & 200 & 90.0 & 89.3 & 90.1 & 90.7 & 87.9 \\
+                        100 & 400 & 90.5 & 90.7 & 90.9 & 88.8 & 87.2 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti Welchova testu při~1\% hladině významnosti}
+\end{table}
+
+Pro zachování spolehlivosti Welchova testu není potřebné splnit předpoklad shodnosti rozptylů. Autor tedy očekává, že výsledné hodnoty budou velmi blízké 95, 99 a~90 \%. Výsledky simulací jsou shodné s~očekáváními a~Welchův~test si zachovává svoji stabilitu pro všechny kombinace rozptylů a~velikostí výběrů. I~v~případě velmi rozdílných rozptylů ($\sigma_2 / \sigma_1 = 1/4$) se nachází výsledná procenta na intervalu $[89,6 ; 90,5]$ (pro 10\% hladinu významnosti), což je velmi blízko zvolené hladině $\alpha$. Test si zachovává stejnou stabilitu při~všech hladinách významnosti a~pozorované odchylky od nominálních hladin se neliší. Welchův~test je tedy univerzálnější než dvouvýběrový a~je spolehlivý i~při~nerovnosti rozptylů výběrů.
+
+
+
+\subsubsection{Permutační test}
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 93.2 & 95.1 & 95.3 & 93.7 & 95.0 \\
+                        10  & 20  & 84.0 & 90.0 & 94.4 & 98.2 & 99.0 \\
+                        10  & 40  & 70.5 & 82.6 & 94.6 & 99.6 & 100.0 \\
+                        100 & 100 & 94.9 & 95.2 & 95.4 & 93.9 & 94.6 \\
+                        100 & 200 & 84.2 & 90.1 & 95.5 & 98.7 & 99.5 \\
+                        100 & 400 & 73.9 & 82.4 & 94.5 & 99.3 & 99.9 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti permutačního testu při~5\% hladině významnosti}
+\end{table}
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 98.3 & 98.7 & 99.2 & 97.9 & 98.0 \\
+                        10  & 20  & 91.0 & 96.4 & 99.4 & 99.6 & 100.0 \\
+                        10  & 40  & 83.4 & 92.3 & 98.5 & 100.0 & 100.0 \\
+                        100 & 100 & 98.1 & 99.0 & 98.9 & 99.2 & 99.4 \\
+                        100 & 200 & 93.7 & 96.4 & 99.3 & 99.9 & 100.0 \\
+                        100 & 400 & 84.0 & 91.2 & 99.3 & 99.9 & 100.0 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti permutačního testu při~1\% hladině významnosti}
+\end{table}
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}cc|ccccc@{}}
+    \toprule
+    \multicolumn{2}{c|}{$\mathbf{n_1\ n_2}$} & \multicolumn{5}{c}{$\boldsymbol{\sigma_2}/ \boldsymbol{\sigma_1}$} \\ \midrule
+                        &                     & $1/4$    & $1/2$   & $1$     & $2$     & $4$     \\ \midrule
+                        10  & 10  & 88.7 & 87.8 & 88.8 & 89.7 & 88.0 \\
+                        10  & 20  & 76.5 & 80.6 & 89.8 & 96.1 & 97.3 \\
+                        10  & 40  & 62.1 & 74.5 & 90.5 & 98.4 & 99.5 \\
+                        100 & 100 & 89.4 & 88.3 & 88.6 & 88.3 & 89.9 \\
+                        100 & 200 & 77.2 & 80.6 & 91.6 & 95.4 & 98.5 \\
+                        100 & 400 & 62.8 & 72.9 & 89.8 & 98.6 & 99.7 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Ověření spolehlivosti permutačního testu při~10\% hladině významnosti}
+\end{table}
+
+Permutační test, stejně jako test Welchův~nemá mezi teoretickými předpoklady shodnost rozptylů výběrů. Test obstál pouze v případech, kdy byla velikost výběrů podobná, jelikož provádí permutace na výběru, který je kombinací dvou původních výběrů, větší výběr se ve všech permutacích vyskytuje častěji a~jeho vysoký rozptyl ovlivní výsledný průměr. Permutační test vykazuje v~simulacích podobné chování jako dvouvýběrový test a~je nespolehlivý ve stejných situacích. Při~větší velikosti prvního z~výběrů je nulová hypotéza zamítána častěji, než by měla při~zvolené hladině spolehlivosti. Při~větší velikosti druhého z~výběrů je situace opačná a~nulová hypotéza je zamítána méně často. Hladina významnosti chování testu neovlivňuje a~trendy jsou ve všech třech případech totožné. Další nevýhodou permutačního testu je jeho výpočetní náročnost. Dvouvýběrový a~Welchův~test jsou součástí základního \textit{R} \parencite{R_stats}, díky čemuž jsou velmi dobře optimalizovány a~jejich náročnost na výpočet je menší než při~testování permutačním testem. Permutační test je výpočetně náročný zejména kvůli velkému množství permutací, které je zapotřebí vytvořit.
+

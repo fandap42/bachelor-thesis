@@ -1,0 +1,270 @@
+---
+title: "Silofunkce"
+author: "František Pavlík"
+date: "2025-04-17"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(tidyverse)
+library(knitr)
+library(sn)
+library(truncnorm)
+library(MKpower)
+options(scipen=5)
+
+set.seed(42)
+```
+
+
+
+
+
+
+# Dvouvyber
+
+
+
+
+```{r}
+student <- function(delta, pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0+delta, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = T)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+```
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y1 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y1[i] <- 1-mean(replicate(100, student(x[i],10,10,1,1)))
+}
+
+z <- power.t.test(n = 10, delta = x)$power
+
+plot(x, y1, pch = 16)        # body pro y
+lines(x, z, col = "red")
+
+```
+
+
+
+# welch
+
+```{r}
+welch <- function(delta, pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0+delta, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = F)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y2 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y2[i] <- 1-mean(replicate(100, welch(x[i],10,10,1,1)))
+}
+
+z <- power.welch.t.test(n = 10, delta = x)$power
+
+plot(x, y2, pch = 16)        # body pro y
+lines(x, z, col = "red")
+
+
+
+```
+
+
+
+
+# Permutace
+
+```{r}
+
+permutace <- function(delta, pocet1, pocet2, sd1, sd2, n = 50) {
+  
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0+delta, sd2)
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet1]) - mean(full_sample[(pocet1+1):(pocet1+pocet2)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y3 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y3[i] <- mean(replicate(100, permutace(x[i],10,10,1,1))<0.05)
+}
+
+
+```
+
+# Default
+
+```{r}
+# Vytvoření datové tabulky
+data <- data.frame(x, y1, y2, y3)
+
+# Cesta do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení dat do CSV souboru bez záhlaví
+write.table(data, file = file.path(output_dir, "power_default.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+```
+
+
+# Jen rozptyly
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y1 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y1[i] <- 1-mean(replicate(100, student(x[i],10,10,4,1)))
+}
+
+plot(x,y1)
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y2 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y2[i] <- 1-mean(replicate(100, welch(x[i],10,10,4,1)))
+}
+
+plot(x,y2)
+
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y3 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y3[i] <- mean(replicate(100, permutace(x[i],10,10,4,1))<0.05)
+}
+
+plot(x,y3)
+
+```
+
+```{r}
+# Vytvoření datové tabulky
+data <- data.frame(x, y1, y2, y3)
+
+# Cesta do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení dat do CSV souboru bez záhlaví
+write.table(data, file = file.path(output_dir, "power_var.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+```
+
+
+# Both
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y1 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y1[i] <- 1-mean(replicate(100, student(x[i],10,40,4,1)))
+}
+
+
+plot(x,y1)
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y2 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y2[i] <- 1-mean(replicate(100, welch(x[i],10,40,4,1)))
+}
+
+plot(x,y2)
+
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y3 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y3[i] <- mean(replicate(100, permutace(x[i],10,40,4,1))<0.05)
+}
+
+plot(x,y3)
+
+```
+
+```{r}
+# Vytvoření datové tabulky
+data <- data.frame(x, y1, y2, y3)
+
+# Cesta do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení dat do CSV souboru bez záhlaví
+write.table(data, file = file.path(output_dir, "power_both.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+```
+
+
+
+
+
+
+
+
+

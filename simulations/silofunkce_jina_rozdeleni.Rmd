@@ -1,0 +1,359 @@
+---
+title: "Silofunkce – jiná rozdělení"
+output: html_document
+date: "2025-04-19"
+editor_options: 
+  chunk_output_type: console
+---
+
+
+```{r}
+library(tidyverse)
+library(knitr)
+library(sn)
+library(truncnorm)
+options(scipen=5)
+
+set.seed(42)
+```
+
+
+# Jeden vyber
+
+## Skewed
+
+```{r}
+stredni_hodnota_skewed <- function(alpha) {
+
+delta <- alpha / sqrt(1 + alpha^2)
+mu_theoretical <- delta * sqrt(2 / pi)
+return(mu_theoretical)
+}
+
+skewed_jeden <- function(pocet = 5, skewed = 10, delta) {
+  
+  sample1 <- rsn(pocet, xi = 0+delta, omega = 1, alpha = skewed)
+  interval<- t.test(sample1, mu = stredni_hodnota_skewed(skewed))$conf.int
+  
+  return(stredni_hodnota_skewed(skewed) >= interval[1] &  stredni_hodnota_skewed(skewed) <= interval[2])
+}
+
+```
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y1 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y1[i] <- 1-mean(replicate(100, skewed_jeden(delta = x[i])))
+}
+
+plot(x,y1)
+
+```
+
+
+
+## Long tail
+
+```{r}
+
+long_tailed_jeden <- function(pocet = 5, delta) {
+  
+  lambda <- 6  # Síla transformace
+  X <- rnorm(pocet, 0+delta)
+  sample1 <- X + lambda * X^3
+  
+  interval<- t.test(sample1, mu = 0)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+
+
+```
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y2 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y2[i] <- 1-mean(replicate(100, long_tailed_jeden(delta = x[i])))
+}
+
+plot(x,y1)
+
+```
+
+
+## Norm nor
+
+```{r}
+base_line_jeden <- function(pocet = 5, delta) {
+  
+    sample1 <- rnorm(pocet, 0+delta)
+  interval<- t.test(sample1, mu =0)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+  
+}
+```
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y3 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y3[i] <- 1-mean(replicate(100, base_line_jeden(delta = x[i])))
+}
+
+plot(x,y3)
+
+```
+
+```{r}
+# Vytvoření datové tabulky
+data <- data.frame(x, y1, y2, y3)
+
+# Cesta do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení dat do CSV souboru bez záhlaví
+write.table(data, file = file.path(output_dir, "power_jeden.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+```
+
+
+
+
+# Dva
+
+
+```{r}
+student <- function(delta, pocet) {
+  lambda <- 6  # Síla transformace
+  X <- rnorm(pocet)
+  sample1 <- X + lambda * X^3
+  
+  X <- rnorm(pocet, 0+delta)
+  sample2 <- X + lambda * X^3
+  
+  interval<- t.test(sample1, sample2, var.equal = T)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+```
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y1 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y1[i] <- 1-mean(replicate(100, student(x[i],5)))
+}
+
+plot(x,y1)
+
+```
+
+
+
+# welch
+
+```{r}
+welch <- function(delta, pocet) {
+  lambda <- 6 
+  X <- rnorm(pocet)
+  sample1 <- X + lambda * X^3
+  
+  X <- rnorm(pocet, 0+delta)
+  sample2 <- X + lambda * X^3
+  
+  interval<- t.test(sample1, sample2, var.equal = F)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y2 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y2[i] <- 1-mean(replicate(100, welch(x[i],5)))
+}
+
+plot(x,y2)
+
+
+```
+
+
+
+
+# Permutace
+
+```{r}
+
+permutace <- function(delta, pocet,n = 50) {
+  
+  lambda <- 6 
+  X <- rnorm(pocet)
+  sample1 <- X + lambda * X^3
+  
+  X <- rnorm(pocet, 0+delta)
+  sample2 <- X + lambda * X^3
+  
+rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet]) - mean(full_sample[(pocet+1):(pocet+pocet)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y3 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y3[i] <- mean(replicate(100, permutace(x[i],5))<0.05)
+}
+
+
+```
+
+# default
+
+```{r}
+# Vytvoření datové tabulky
+data <- data.frame(x, y1, y2, y3)
+
+# Cesta do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení dat do CSV souboru bez záhlaví
+write.table(data, file = file.path(output_dir, "power_tails.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+```
+
+
+# Zkosene
+
+```{r}
+skewed_dvou <- function(delta, pocet, welch) {
+  
+  sample1 <- rsn(pocet, xi = 0, omega = 1, alpha = 10)
+  sample2 <- rsn(pocet, xi = 0+delta, omega = 1, alpha = 10)
+  interval<- t.test(sample1, sample2, var.equal = welch)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+```
+
+```{r}
+x <- seq(-7, 7, length.out = 200)
+
+y1 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y1[i] <- 1-mean(replicate(100, skewed_dvou(x[i],5, T)))
+}
+
+plot(x,y1)
+
+```
+
+
+
+# welch
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y2 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y2[i] <- 1-mean(replicate(100, skewed_dvou(x[i],5,F)))
+}
+
+plot(x,y2)
+
+
+```
+
+
+
+
+# Permutace
+
+```{r}
+
+permutace <- function(delta, pocet,n = 50) {
+  
+  sample1 <- rsn(pocet, xi = 0, omega = 1, alpha = 10)
+  sample2 <- rsn(pocet, xi = 0+delta, omega = 1, alpha = 10)
+  
+rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet]) - mean(full_sample[(pocet+1):(pocet+pocet)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 200)
+
+y3 <- rep(0, length(x))
+
+for (i in 1:length(x)) {
+  y3[i] <- mean(replicate(100, permutace(x[i],5))<0.05)
+}
+
+
+```
+
+# Default
+
+```{r}
+# Vytvoření datové tabulky
+data <- data.frame(x, y1, y2, y3)
+
+# Cesta do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení dat do CSV souboru bez záhlaví
+write.table(data, file = file.path(output_dir, "power_skewed.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+```
+
+

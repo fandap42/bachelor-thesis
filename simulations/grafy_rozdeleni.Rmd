@@ -1,0 +1,195 @@
+---
+title: "Grafy rozdělení"
+output: html_document
+date: "2025-03-10"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r include=FALSE}
+library(tidyverse)
+library(knitr)
+library(sn)
+library(truncnorm)
+options(scipen=5)
+
+set.seed(42)
+```
+
+# Tabulky
+```{r}
+vysledky2 <- vysledky*100
+
+cat("    10  & 10  &", paste(sprintf("%.1f", vysledky2[1, ]), collapse = " & "), "\\\\\n",
+    "    10  & 20  &", paste(sprintf("%.1f", vysledky2[2, ]), collapse = " & "), "\\\\\n",
+    "    10  & 40  &", paste(sprintf("%.1f", vysledky2[3, ]), collapse = " & "), "\\\\\n",
+    "    100 & 100 &", paste(sprintf("%.1f", vysledky2[4, ]), collapse = " & "), "\\\\\n",
+    "    100 & 200 &", paste(sprintf("%.1f", vysledky2[5, ]), collapse = " & "), "\\\\\n",
+    "    100 & 400 &", paste(sprintf("%.1f", vysledky2[6, ]), collapse = " & "), "\\\\\n")
+
+```
+
+```{r}
+vysledky2 <- vysledky*100
+
+cat("    5   &", paste(sprintf("%.1f", vysledky2[1, ]), collapse = " & "), "\\\\\n",
+    "    10  &", paste(sprintf("%.1f", vysledky2[2, ]), collapse = " & "), "\\\\\n",
+    "    25  &", paste(sprintf("%.1f", vysledky2[3, ]), collapse = " & "), "\\\\\n",
+    "    50  &", paste(sprintf("%.1f", vysledky2[4, ]), collapse = " & "), "\\\\\n",
+    "    100 &", paste(sprintf("%.1f", vysledky2[5, ]), collapse = " & "), "\\\\\n")
+
+
+```
+
+
+```{r}
+x <- seq(-5, 5, length.out = 100)
+y <- dnorm(x)
+
+plot(x,y)
+
+
+```
+
+```{r}
+x <- rsn(1000, xi = 0, omega = 1, alpha = 10)
+y <- rsn(1000, xi = 0, omega = 1, alpha = 10)
+
+z <- x-y
+
+hist(x, breaks = 50)
+
+hist(z, breaks = 50)
+
+```
+
+
+
+```{r}
+n = 100
+lambda <- 6  # Síla transformace
+x <- seq(-5, 5, length.out = 100)
+y <- dnorm(x) + lambda * dnorm(x)^3  # Třetí mocnina protáhne ocasy
+
+plot(x, y)
+```
+
+
+
+# Skew
+
+```{r}
+# Parametry
+xi <- 0
+omega <- 1
+alphas <- c(2, 5, 10)
+
+# Generování sekvence hodnot x
+x <- seq(-7, 7, length.out = 1000)
+
+# Výpočet hustot pro jednotlivé hodnoty alpha
+y2 <- dsn(x, xi = xi, omega = omega, alpha = alphas[1])
+y5 <- dsn(x, xi = xi, omega = omega, alpha = alphas[2])
+y10 <- dsn(x, xi = xi, omega = omega, alpha = alphas[3])
+
+plot(x, y10)
+
+# Vytvoření datové tabulky
+data <- data.frame(x, y2, y5, y10)
+
+# Cesta do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení dat do CSV souboru bez záhlaví
+write.table(data, file = file.path(output_dir, "skew_data_multiple.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+
+```
+
+# Short
+
+```{r}
+
+# Parametry
+a <- -2
+b <- 2
+mean <- 0
+sd <- 1
+
+# Generování x hodnot
+x <- seq(-6, 6, length.out = 1000)
+
+# Výpočet hustoty pravděpodobnosti
+y <- dtruncnorm(x, a = a, b = b, mean = mean, sd = sd)
+
+
+
+plot(x, y)
+
+# Vytvoření tabulky
+data <- data.frame(x, y)
+
+# Uložení do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení CSV bez záhlaví
+write.table(data, file = file.path(output_dir, "truncnorm_data.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+
+
+```
+
+
+# Long
+
+```{r}
+# Generování Studentova t-rozdělení (df = 2)
+lambda <- 6  # Síla transformace
+x <- seq(-7, 7, length.out = 1000)
+y <- dnorm(x) + lambda * dnorm(x)^3  # Třetí mocnina protáhne ocasy
+
+plot(x, y)
+
+plot(x,y)
+
+# Vytvoření tabulky
+data <- data.frame(x, y)
+
+# Uložení do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení CSV bez záhlaví
+write.table(data, file = file.path(output_dir, "student_t_data.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+
+```
+
+```{r}
+
+x <- seq(-7, 7, length.out = 1000)
+y <- dnorm(x)
+
+data <- data.frame(x, y)
+
+# Uložení do složky thesis/fig
+output_dir <- "../thesis/fig"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Uložení CSV bez záhlaví
+write.table(data, file = file.path(output_dir, "norm_data.csv"),
+            row.names = FALSE, col.names = FALSE, sep = ",")
+
+
+```
+
+
+
+
+
+
+
+
+

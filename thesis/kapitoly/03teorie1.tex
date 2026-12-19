@@ -1,0 +1,217 @@
+\chapter{Teoretická část}
+
+Testování statistických hypotéz, při~pevně zvolené hladině významnosti $\alpha$, za využití statistických testů je založeno na principu porovnání hodnoty náhodné veličiny, zvané jako testová statistika s~kritickou hodnotou. Předpoklady, které je zapotřebí splnit, aby test platil vychází ze skutečnosti, že výběr pochází z~rozdělení s~danými vlastnostmi. Takové testy označujeme za parametrické a~testujeme parametr rozdělení. Ověření splnění předpokladů je často netriviální, ale při~splnění nabízí testy větší spolehlivost a~přesnost. Neparametrické testy z~tohoto předpokladu nevycházejí, testy jsou odvozeny za obecnějších předpokladů. Mohou tedy být flexibilnější, ale nemusí být tak přesné. Testy o~střední hodnotě nejčastěji využívají testovou statistiku, která má normální rozdělení. Klasické parametrické testy budou porovnány s~Welchovým a~permutačním testem.
+
+Reálné náhodné veličiny jsou definovány pomocí distribuční funkce. Distribuční funkce
+\begin{equation}
+    F(x) = \Pr (X \leq x)
+\end{equation}
+náhodné veličiny $X$ udává pravděpodobnost, že hodnota náhodné veličiny je menší nebo rovna uvedené hodnotě. V~případě, že je $X$ spojitá náhodná proměnná, existuje její hustota $f$ definovaná jako 
+\begin{equation}
+    f(x) = \frac{dF(x)}{dx} \ , \: x \in \R \quad .
+\end{equation}
+Pak platí, že
+\begin{equation}
+    F(x) = \int^x_{-\infty} f(t) \,dt
+\end{equation}
+a~funkci $f(x)$ nazveme hustotou rozdělení pravděpodobnosti. Autor v~práci uvažuje spojité náhodné veličiny s~rostoucí distribuční funkcí. Inverzní funkcí k~distribuční funkci je kvantilová funkce. Hodnoty kvantilové funkce jsou kvantily, pro které platí 
+\begin{equation}
+    F(x_p) = P \: ,
+    \label{kvant1}
+\end{equation}
+pro všechna $P \in (0,1)$. V~případě uvažovaném v~práci má rovnice (\ref{kvant1}) jednoznačné řešení, a~proto kvantilovou funkci lze zavést jako \parencite{Marek2024}
+\begin{equation}
+    x_p = Q(P) = F^{-1}(P) \: .
+\end{equation}
+Kvantily jsou společně se střední hodnotou číselnou charakteristikou polohy náhodné veličiny.
+
+Střední hodnota $E(X)$ pro spojitou náhodnou veličinu $X$ je definována 
+\begin{equation}
+    E(X) = \int^\infty_{-\infty} x f(x) \,dx \quad .
+\end{equation}
+Rozptyl $D(X)$ je mírou variability, pokud je $E(X^2)<\infty$ je definován jako \parencite{Marek2024}
+\begin{equation}
+    %D(X) = E(X^2) - [E(X)]^2 \quad .
+    D(X) = E(X-E(X))^2 \quad .
+\end{equation}
+
+
+Testy o~středních hodnotách, testují parametr střední hodnoty prostého náhodného výběru, což je posloupnost nezávislých stejně rozdělených náhodných veličin $X_1,...,X_n$. Řekneme, že $X_1,...,X_n$ jsou nezávislé náhodné veličiny, jestliže součin jejich marginálních distribučních funkcí je roven sdružené distribuční funkci.
+\begin{equation}
+    F(x_1,x_2,...,x_n) = F(x_1)F(x_2)...F_n(x_n) \: ,
+\end{equation}
+kde $F(x_1,...,x_n)$ je sdružená distribuční funkce a~$F(x_i)$ marginální distribuční funkce náhodné veličiny $X_i$ \parencite{Andel2007,Marek2024}.
+
+Pokud rozdělení, ze kterého výběr pochází má střední hodnotu $\mu$ a~konečný rozptyl $\sigma^2$, nestrannými odhady těchto parametrů jsou výběrový průměr $\bar{X}$ a~výběrový rozptyl $S^2$ \parencite{mala},
+\begin{equation}
+    \bar{X} = \frac{1}{n} \sum^n_{i=1} X_i \: , \quad S^2 = \frac{1}{n-1} \sum^n_{i=1} (X_i - \bar{X})^2 \: , \:\: \text{pro} \: n \geq 2 \quad .
+\end{equation}
+
+
+
+\newpage
+
+\section{Pravděpodobnostní rozdělení}
+
+Pro správnou interpretaci výsledků a~odvození předpokladů statistických testů je zapotřebí zavést rozdělení náhodných veličin, ze kterých výběry pochází. V~této kapitole jsou popsána rozdělení využívaná při~konstrukci testových statistik a~dále rozdělení, ze kterých jsou generovány náhodné výběry v~simulační studii.
+
+
+
+\subsection{Normální rozdělení}
+
+Chování, jaké posloupnosti náhodných veličin vykazují při~rostoucí velikosti výběru objasňují centrální limitní věty, které zkoumají konvergenci náhodných veličin v~distribuci. Za dostatečné velikosti výběru konvergují určité náhodné veličiny k~rozdělení, které nazýváme normální. Normální rozdělení je velmi důležité pro odvození rozdělení testových statistik.
+
+Mějme posloupnost stejně rozdělených náhodných veličin $\{ X_n \}$ s~konečnými druhými momenty, jimž přísluší posloupnost distribučních funkcí $\{ F_n(x) \}$ a~náhodnou veličinu $X$ s~distribuční funkcí $F(x)$. Posloupnost konverguje v~distribuci k~$X$, jestliže $\lim_{n \to \infty} F_n(x) = F(x)$ ve všech bodech spojitosti funkce $F(x)$. Z~Lindeberg-Lévyho centrální limitní věty \parencite[222]{Marek2024} vyplývá, že rozdělení výběrového průměru konverguje v~distribuci k~normálnímu rozdělení, za předpokladu druhého konečného momentu a~nezávislosti výběru a~bez znalosti původního rozdělení náhodné veličiny.
+
+Normální rozdělení s~parametry $\mu$ a~$\sigma^2$ je definováno hustotou pravděpodobnosti,
+\begin{equation}
+    f(x) = \frac{1}{\sigma\sqrt{2\pi}} \mathrm{e}^{-\frac{{(x-\mu)}^2}{2\sigma^2}}, \: \text{pro} \: -\infty < \mu < \infty \: \text{a} \: \sigma^2 > 0 ; \: x, \mu, \sigma \in \R \quad .
+\end{equation}
+Hustotu pravděpodobnosti normálního rozdělení značíme $\phi(x)$. Střední hodnota a~rozptyl náhodné veličiny $X \sim N(\mu,\sigma^2)$ jsou rovny přímo parametrům rozdělení \parencite{Marek2024},
+\begin{equation}
+    E(X) = \mu \ , \: \ D(X) = \sigma^2 \quad .
+\end{equation}
+
+Normální rozdělení s~parametrem $\mu=0$ a~$\sigma^2=1$ nazýváme normované normální rozdělení. Normálně rozdělená náhodná veličina $X \sim N(\mu,\sigma^2)$ se transformuje na náhodnou veličinu $U$, která má normované normální rozdělení následovně
+\begin{equation}
+    U~= \frac{X - \mu}{\sigma} \quad .
+\end{equation}
+Distribuční funkci normálního rozdělení nelze vyjádřit pomocí elementárních funkcí a~její hodnoty jsou stanoveny numericky. Důležitou funkcí ve statistice je distribuční funkce normovaného normálního rozdělení. Funkci značíme $\Phi(u)$ a~v~celé práci předpokládáme, že distribuční funkce normálního rozdělení je rostoucí a~spojitá. Její inverzí je kvantilová funkce $\Phi^{-1}(u)$, jejíž hodnoty je možné pouze aproximovat. Kvantily normovaného normálního rozdělení $u_P$ jsou hojně využívány ve statistických testech a~z~důvodu nemožnosti analytického výpočtu jsou uvedeny v~tabulkách. 
+
+
+\subsection{Rozdělení chí-kvadrát}
+
+Náhodná veličina $Z~= X_1^2 + ... + X_n^2$, $n \in \N$, kde $X_1,..,X_n$, jsou nezávislé náhodné veličiny pocházející z~normovaného normálního rozdělení, má rozdělení chí-kvadrát o~$n$ stupních volnosti, značíme $\chi^2(n)$. Střední hodnota a~rozptyl náhodné veličiny s~rozdělením chí-kvadrát je \parencite{Marek2024}
+\begin{equation}
+    E(Z) = n \ , \: D(Z) = 2n \quad .
+\end{equation}
+
+\subsection{Studentovo rozdělení}
+
+Mějme náhodnou veličinu
+\begin{equation}
+    T = \frac{U}{\sqrt{\frac{Z}{n}}} \quad ,
+    \label{Student_dist}
+\end{equation}
+kde $U$ je náhodná veličina mající normované normální rozdělení a~$Z$ rozdělení chí-kvadrát s~$n$ stupni volnosti, náhodné veličiny jsou vzájemně nezávislé. Rozdělení této náhodné veličiny nazýváme Studentovo rozdělení o~$n$ stupních volnosti, značíme $t(n)$. $100P\%$ kvantil studentova rozdělení o~$n$ stupních volnosti značíme $t_P(n)$ Rozdělení je symetrické kolem bodu $x=0$. Střední hodnota náhodné veličiny $T$
+\begin{equation}
+    E(T) = 0 \ ,
+\end{equation}
+existuje pro $n>1$ a~rozptyl
+\begin{equation}
+    D(T) = n/(n-2) \ ,
+\end{equation}
+existuje pro $n>2$ \parencite{Marek2024}.
+
+
+
+\subsection{Zkosené normální rozdělení} \label{skewed}
+
+Normální rozdělení je možné zobecnit, tak aby dovolovalo asymetrii. \textit{Skewed normal distribution} (zkosené normální rozdělení) vzniká násobením distribuční funkce normálního rozdělení parametrem $\epsilon$, který určuje míru zkosení \parencite{azzalini1985}. Záporná hodnota parametru $\epsilon$ způsobuje zkosení doleva, kladná doprava. Pokud je parametr roven 0, pak se rozdělení redukuje na normální rozdělení. Budeme pracovat pouze se zkoseným rozdělením, které vychází z~normovaného normálního rozdělení. Zkosené rozdělení lze zobecnit tak, aby parametry normálního rozdělení byli jiné, což ale komplikuje definici pravděpodobnostní funkce. Mějme pravděpodobnostní funkci normovaného normálního rozdělení $\varphi(x)$ a~distribuční funkci normovaného normálního rozdělení $\Phi(x)$. Pravděpodobnostní funkce zkoseného normálního rozdělení s~parametrem $\epsilon$ je definována
+\begin{equation}
+    f(x) = 2\varphi(x)\Phi(\epsilon x) \quad .
+\end{equation}
+Pro střední hodnotu a~rozptyl náhodné veličiny pocházející ze zkoseného normálního rozdělení platí \parencite{azzalini1985}
+\begin{equation}
+    E(X) = \frac{\epsilon}{\sqrt{1+ \epsilon^2}} \sqrt{\frac{2}{\pi}} \: , \quad D(X) = 1- \left[2\left(\frac{\epsilon}{\sqrt{1+ \epsilon^2}}\right)^2\right]/\pi \quad .
+\end{equation}
+
+
+
+\subsection{Useknuté normální rozdělení} \label{truncated}
+
+
+
+Useknuté normální rozdělení (\textit{truncated normal distribution}) vzniká z~normálního rozdělení odstraněním hodnot, které leží mimo interval $[a, b]$. Poté jsou hodnoty upraveny následovně:
+\vspace{-7pt}
+\begin{itemize}
+    \item uvnitř intervalu jsou normovány tak, aby integrál pravděpodobnostní hustoty byl roven 1,
+    \item vně intervalu jsou rovny 0.
+\end{itemize}
+\vspace{-7pt}
+Normálně rozdělená náhodná veličina $X \sim N(\mu, \sigma^2)$ useknutá na interval $[a,b]$ má hustotu pravděpodobnosti
+\begin{equation}
+    f(x) = \frac{1}{\sigma}\,\frac{\varphi(\frac{x - \mu}{\sigma})}{\Phi(\frac{b - \mu}{\sigma}) - \Phi(\frac{a~- \mu}{\sigma}) } \quad .
+\end{equation}
+Výsledná náhodná veličina má rozdělení, které je více zploštělé než normální rozdělení a~bez odlehlých hodnot, jde tedy o~rozdělení s~\uv{krátkým koncem.} Střední hodnota a~rozptyl takto upraveného normálního rozdělení se již nerovná parametrům $\mu$ a~$\sigma^2$, ale platí tento vztah \parencite{Johnson1994}
+\begin{gather}
+    E(X) = \mu +  \frac{\varphi(\alpha)-\varphi(\beta)}{\Phi(\beta)-\Phi(\alpha)}\sigma \: , \\
+    D(X) = \sigma^2\left[1-\frac{\beta\varphi(\beta)-\alpha\varphi(\alpha)}{\Phi(\beta)-\Phi(\alpha)}
+-\left(\frac{\varphi(\alpha)-\varphi(\beta)}{\Phi(\beta)-\Phi(\alpha)}\right)^2\right] \: , \\
+\alpha = \frac{a~- \mu}{\sigma} \ , \: \beta = \frac{b - \mu}{\sigma} \quad .
+\end{gather}
+
+
+
+\section{Testové statistiky}
+
+Předpokládejme, že výběr pochází z~normálního rozdělení. Parametry tohoto rozdělení (střední hodnota a~rozptyl) odhadujeme pomocí výběrového průměru a~výběrového rozptylu. Výběrový průměr $\bar{X}$ má rozdělení $\bar{X} \sim N(\mu, {\sigma^2}/{n})$, normalizací této náhodné veličiny dostáváme \parencite{mala}
+\begin{equation}
+    \frac{\sqrt{n} (\bar{X} - \mu)}{\sigma} \sim N(0,1) \quad .
+    \label{velicina_U}
+\end{equation}
+
+Cochranova věta \parencite[36]{mala} objasňuje rozdělení složitějších výběrů pocházejících z~normálního rozdělení. Jeden z~jejích důsledků je následující, náhodná veličina 
+\begin{equation}
+    \frac{n-1}{\sigma^2}S^2 \sim \chi^2 (n-1) \quad .
+    \label{velicina_Z}
+\end{equation}
+Důsledkem je také, že statistiky $\bar{X}$ a~$S^2$ jsou nezávislé \parencite{mala}.
+
+Studentovo rozdělení je definováno pomocí dvou nezávislých náhodných veličin, z~nichž jedna má normované normální rozdělení a~druhá rozdělení chí-kvadrát. Náhodné veličiny (\ref{velicina_U} a~\ref{velicina_Z}) tyto předpoklady splňují a~můžeme je tedy dosadit na místo náhodných veličin $U$ a~$Z$ ve vztahu (\ref{Student_dist}). Po úpravách dostáváme náhodnou veličinu
+\begin{equation}
+    T = \frac{(\bar{X} - \mu)  }{S} \sqrt{n} \sim t(n-1)  \quad , 
+\end{equation}
+ze které budou vycházet důležité testy o~střední hodnotě z~normálního rozdělení \parencite{mala}.
+
+
+\newpage
+
+\section{Testování hypotéz}
+
+Předpokládejme, že $X$ je náhodný výběr z~rozdělení, které má parametr $\theta \in \R$. Tvrzení, že parametr $\theta$ patří do vlastní podmnožiny $\omega$ parametrického prostoru, nazveme nulovou hypotézou $H_0$. Alternativní hypotézou je náležitost parametru $\theta$ množině $\omega^\prime$, která je disjunktní k~množině $\omega$. V~celé práci autor předpokládá jednoduchou nulovou hypotézu a~složenou alternativní. V~množině $\omega$ je tedy pouze jen jedna hodnota neznámého parametru a~tuto skutečnost značíme 
+\begin{equation}
+    H_0: \theta = \theta_0 \ .
+\end{equation}
+Množina $\omega^\prime$ obsahuje více než jeden prvek a~alternativní hypotézu zapíšeme ve tvaru
+\begin{equation}
+    H_1: \theta \in \omega^\prime \ .
+\end{equation}
+
+
+V~oboru hodnot testové statistiky $T$ se určí taková část, do níž za platnosti $H_0$ padne výsledek náhodné veličiny s~pravděpodobností $\alpha$, touto částí oboru hodnot je kritický obor $W$. Disjunktní částí ke kritickému oboru je obor přijetí, který obsahuje hodnoty testové statistiky, které nejsou v~rozporu s~platností nulové hypotézy \parencite{mala}. Test vyhodnocujeme následujícími způsoby:
+\begin{itemize}
+    \item $H_0$ test nezamítá a~je platná.
+    \item $H_0$ test nezamítá a~není platná, nastala chyba druhého druhu $\beta$.
+    \item $H_0$ test zamítá a~je platná, nastala chyba prvního druhu $\alpha$.
+    \item $H_0$ test zamítá a~není platná.
+\end{itemize}
+Chybu prvního druhu volíme a~nazýváme ji hladinou významnosti $\alpha$, která je definována následovně
+\begin{equation}
+    \alpha = P(W|H_0) \: .
+    \label{hladina_vyznamnosti}
+\end{equation}
+Kritický obor, pro který platí (\ref{hladina_vyznamnosti}) značíme $W_\alpha$ a~obor přijetí $V_\alpha$, obor přijetí je doplňkem kritického oboru. Při~konstrukci kritického oboru je využíváno známosti pravděpodobnostního rozdělení testové statistiky a~kritický obor je konstruován následovně 
+\begin{equation}
+    P(W_\alpha | \theta_0 )= \alpha \: ,
+\end{equation}
+hranicí kritického oboru jsou kvantily rozdělení testované statistiky a~nazýváme je kritickými hodnotami \parencite{mala}.
+
+Sílu testu definujeme jako pravděpodobnost zamítnutí nulové hypotézy za její neplatnosti. Síla testu je tedy doplňkovou pravděpodobností $1- \beta$, k~pravděpodobnosti chyby druhého druhu $\beta$. Jelikož všechny použité testy, testují složenou alternativní hypotézu, závisí pravděpodobnost chyby druhého druhu na hodnotě $\theta \in \omega^\prime$ a~sílu testu definujeme následovně
+\begin{equation}
+   \beta(\theta) = P(V_\alpha | \theta) \ .
+\end{equation}
+Síla testu je funkcí parametru $\theta$ a~její hodnota v~bodě $\theta_1 \in \omega^\prime$ je $1-\beta(\theta_1)$ \parencite{mala}.
+
+Alternativním způsobem můžeme test vyhodnotit pomocí $p$-hodnoty. $P$-hodnota je pravděpodobnost, že hodnota testované statistiky nabude hodnoty ještě více svědčící proti $H_0$, za předpokladu platnosti nulové hypotézy. Pokud je tedy $p$-hodnota menší než stanovená hladina významnosti $\alpha$, nulovou hypotézu zamítáme. 
+
+Kritické hodnoty nejsou definovány pro všechny rozdělení stejně. Kritickou hodnotou je kvantil rozdělení, které má testovaná statistika.
+
+%U~normálního rozdělení kritické hodnoty $u(\alpha)$ zavádíme takovým způsobem, aby pro $X \sim N (0,1)$ platilo $\Pr \{ X \geq u(\alpha)\} = \alpha$, neboli pravděpodobnost překročení kritické hodnoty náhodnou veličinou je rovna hladině významnosti. Kritické hodnoty jsou úzce spjaty s~kvantily. Jelikož hovoříme o~normovaném normálním rozdělení, kritickou hodnotu lze vyjádřit $u(\alpha) = \Phi^{-1} (1-\alpha)$.
+
+%Druhé relevantní rozdělení je Studentovo, na jehož základě je postavený t-test. Kritická hodnota Studentova $t$ rozdělení $t_k(\alpha/2)$ o~$k$ stupních volnosti, je zavedena tak, aby pro $T \sim t_k$ platilo $\Pr \{ |T| \geq t_k (\alpha/2) \} = \alpha/2$. Můžeme pozorovat, že tyto definice se pro obě rozdělení významně liší \parencite{Andel2007}.
+
+
+
+
+

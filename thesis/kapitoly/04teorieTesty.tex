@@ -1,0 +1,210 @@
+\section{Jednovýběrový t-test} \label{teo_1}
+
+Pro testování hypotézy o~střední hodnotě náhodného výběru z~normálního rozdělení se využívá jednovýběrového t-testu. \textbf{Test předpokládá, že výběr je náhodný a~pochází z~normálního rozdělení. Střední hodnota a~rozptyl tohoto rozdělení nejsou známé.}
+
+Jednovýběrovým t-testem ověřujeme hypotézu, zda normální rozdělení, ze kterého pochází výběr má konkrétní střední hodnotu $\mu_0$. Nulovou hypotézu
+\begin{equation}
+    H_0 \: : \: \mu = \mu_0 \ ,
+\end{equation}
+testujeme proti alternativní hypotéze
+\begin{equation}
+    H_1 \: : \: \mu \neq \mu_0 \ .
+\end{equation}
+
+Jedná se o~oboustrannou variantu testu. Jelikož je skutečná střední hodnota neznámá, odhadujeme ji výběrovým průměrem, jehož hodnota dle centrální limitní věty konverguje ke skutečnému parametru $\mu$. Platí-li nulová hypotéza má náhodná veličina
+\begin{equation}
+    T = \frac{\bar{X} - \mu_0}{S} \sqrt{n}
+    \label{T_jeden_vyber}
+\end{equation}
+$t(n-1)$ rozdělení \parencite{Andel2007}. Mějme $t_{1-\alpha/2}(n-1)$ $\alpha$ procentní kvantil studentova rozdělené o~$n-1$ stupních volnosti. Pokud je vypočtená hodnota $|t| \geq t_{1-\alpha/2}(n-1)$ testového kritéria $T$, zamítáme nulovou hypotézu ve prospěch alternativní na hladině významnosti $\alpha$.
+Skutečná střední hodnota se tedy nachází na určitém intervalu, který nazveme intervalem spolehlivosti nebo také konfidenčním intervalem. Interval
+\begin{equation}
+    (\bar{X} - S~t_{1-\alpha/2}(n-1) / \sqrt{n} \: ; \: \bar{X} + S~t_{1-\alpha/2}(n-1) / \sqrt{n}) \ ,
+\end{equation}
+s~pravděpodobností $1-\alpha$ obsahuje skutečnou střední hodnotu \parencite{Andel2007,mala}.
+Pokud je znám rozptyl normálního rozdělení, ze kterého výběr pochází, nahradíme výběrový rozptyl skutečným parametrem $\sigma^2$ a~testovaná statistika má normální rozdělení.
+
+Variantou jednovýběrového t-testu je párový t-test, který nalezne využití, pokud porovnáváme dvojice hodnot. Mějme tedy dvojice náhodných veličin $(Y_1, Z_1),...,(Y_n, Z_n)$. Dvojice můžeme pokládat za nezávislé dvourozměrné vektory, ale náhodné veličiny $Y_i$ a~$Z_i$ za nezávislé považovat nemůžeme. Pokud navíc předpokládáme, že náhodné veličiny jsou výběrem z~normálního rozdělení, můžeme testovat rovnost rozdílu jejich středních hodnot a~dané konstanty pomocí jednovýběrového t-testu. Pro náhodnou veličinu rozdílů
+\begin{equation}
+    X_i = Y_i - Z_i \ , \: \text{platí} \ E(X) = \mu_y - \mu_z \quad .
+\end{equation}
+Test nulové a~alternativní hypotézy
+\begin{equation}
+    H_0 \: : \: \mu_y - \mu_z = \mu_0 \: , \ H_0 \: : \: \mu_y - \mu_z \neq \mu_0 \: ,
+\end{equation}
+můžeme převést na test hypotézy o~střední hodnotě v~jednom náhodném výběru z~normálního rozdělení a~je možné použít statistiku $T$ (\ref{T_jeden_vyber}) a~aplikovat jednovýběrový t-test na rozdíly náhodných veličin $Y_i$ a~$Z_i$ \parencite{Andel2007,mala}.
+
+
+\newpage
+
+\section{Dvouvýběrový t-test} \label{teo_2}
+
+Pokud potřebujeme porovnat střední hodnoty dvou nezávislých výběrů, využijeme dvouvýběrovou variantu Studentova t-testu. \textbf{Jeho jednodušší varianta předpokládá, že výběry pochází z~normálních rozdělení se shodnými rozptyly.}
+
+Pomocí dvouvýběrového t-testu testujeme hypotézu
+\begin{equation}
+    H_0 \: : \: \mu_1 - \mu_2 = \delta
+\end{equation}
+(nejčastěji volíme nulu jako hodnotu konstanty $\delta$). Následné testování předpokladů bude založeno na testu proti alternativě
+\begin{equation}
+    H_1 \: : \: \mu_1 - \mu_2 \neq \delta \ .
+\end{equation} 
+
+Mějme výběr $X_1,...,X_m$ z~$N (\mu_1, \sigma^2)$ a~výběr $Y_1,...,Y_m$ z~$N (\mu_2, \sigma^2)$. Pokud jsou splněny předpoklady stejného rozptylu a~normality, tak náhodná veličina $\bar{X} - \bar{Y} \sim N(\mu_1-\mu_2, \frac{\sigma^2}{m}+\frac{\sigma^2}{n})$ je rozdělena normálně. Jelikož i~součet rozptylů má rozdělení chí-kvadrát, dostaneme statistiku
+\begin{equation}
+    T = \frac{\bar{X}-\bar{Y} - (\mu_1 - \mu_2)}{\sqrt{ (m-1)S^2_X + (n-1)S^2_Y}} \sqrt{\frac{mn(m+n-2)}{m+n}} \quad ,
+\end{equation}
+která má opět Studentovo rozdělení, ale s~$m+n-2$ stupni volnosti. Vyhodnocení testu je analogické s~jednovývěrovou variantou, tedy pokud je vypočtená hodnota\\ $|t| \geq t_{1-\alpha/2} (m+n-2)$, zamítáme nulovou hypotézu $H_0$ na hladině významnosti $\alpha$ \parencite{Andel2007,mala}.
+
+The results on the power of tests are presented for the most extreme cases observed in the simulation study. The heavy-tailed distribution is chosen because it best represents the effects of violations of assumptions, and these effects are most prominent in this scenario. Specifically, for the heavy-tailed distribution, results are shown for sample size $n=5$, and for the scenario with unequal variances, results are given for $n=10$ and $n=40$ with variance ratios of $1/4$. The investigation of test power revealed complex interactions between sample size, effect size, and violations of assumptions. Under normality and homoscedasticity,
+
+Předpokladem pro odvození výše uvedené statistiky je shodnost rozptylů, což je vhodné ověřit pomocí testů na shodnost rozptylu. Pokud se nepodaří prokázat shodnost rozptylů, pak je odvození testové statistiky obtížné a~stupně volnosti Studentova rozdělení je nutné aproximovat. Jednou z~variant je Welchova aproximace \parencite{WELCH1947}, která je založena na váženém průměru původních stupňů volnosti. Nulovou hypotézu podobně jako v~testech předešlých zamítáme pokud $|T| \geq t_{f} (\alpha)$, $f$ je odhadnutý celkový počet stupňů volnosti.
+\begin{gather}
+    f = \frac{S^4}{\frac{1}{m-1}v^2_X + \frac{1}{n-1}v^2_Y} \label{welch_stupne_vol}\\
+    v_X = \frac{S^2_X }{m} \: , \quad v_Y = \frac{S^2_Y }{n} \: , \quad S~= \sqrt{v_X + v_Y} \: , \quad T = \frac{\bar{X}-\bar{Y}- \delta}{S} 
+\end{gather}
+Testová statistika $T$ je obdobná dvouvýběrovému t-testu. Vypočtené stupně volnosti (\ref{welch_stupne_vol}) mohou být jakékoliv kladné reálné číslo. Statistické softwary pracují s~tímto nezaokrouhleným číslem, protože Studentovo rozdělení je definováno i~pro necelé stupně volnosti \parencite{Andel2007}.
+
+
+\section{Permutační test} \label{teo_permutace}
+
+Statistické testy využívající $T$ statistiku porovnávají parametr rozdělení, ze kterého pochází výběr s~danou hodnotou. Pro testy vycházející ze Studentova testu je tímto parametrem střední hodnota normálního rozdělení a~hlavním předpokladem je výběr z~normálního rozdělení. Jedním z~testů, které porovnávají rozdělení dvou výběrů přímo, je permutační test. Principem testu je tvrzení, že pokud oba výběry pochází ze stejného rozdělení, můžeme jednotlivé pozorování vzájemně zaměnit a~rozdělení se nezmění. Původní dva výběry sloučíme do jednoho, náhodně přeskládáme prvky a~vytvoříme dvě skupiny velikostně odpovídající původním výběrům. Rozdíl průměru první a~druhé skupiny by se neměl významně lišit od rozdílu průměrů původních výběrů, pokud tedy pochází ze stejného rozdělení. Průměry porovnáme pro všechny možné permutace a~výslednou $p$ hodnotu vyjádříme
+\begin{equation}
+    p = \frac{1}{n} \sum_{i=1}^n \mathbb{I} (|D^*_i| \geq |D|) \quad ,
+\end{equation}
+kde $n$ je počet permutací, $D = \bar{X} - \bar{Y}$ rozdíl průměrů původních výběrů a~$D^*_i = X^*_i - Y^*_i$ hodnota rozdílu průměrů skupin v~i-té permutaci. Indikátorová funkce $\mathbb{I}$ vrací 1, pokud je podmínka v~závorce splněna, jinak vrací 0. Pokud je  $p$ hodnota menší, než hladina významnosti $\alpha$ zamítáme nulovou hypotéze o~shodnosti rozdělení výběrů ve prospěch alternativní. Moderní permutační testy vychází z~následujícího tvrzení. Testování významnosti rozdílů průměrů lze provádět výhradně na základě permutací hodnot ve vzorcích, a~to bez ohledu na tvar rozdělení \parencite{Edgington2007}.
+
+\section{Robustnost testů vůči~porušení předpokladů}
+
+%sem bych dal Dopady porušení předpokladů
+
+Důsledkem porušení předpokladu normality je nemožnost odvození rozdělení testované statistiky, které slouží k~odvození kritické hodnoty. Tudíž není možné přesně vypočítat hodnotu kvantilu tohoto rozdělení. Dle centrální limitní věty se rozdělení střední hodnoty výběru blíží s~rostoucí velikostí výběru k~normálnímu rozdělení. Při~shodnosti rozptylů výběrů můžeme předpokládat, že by nenormalita nemusela zásadně ohrozit platnost testů. V~případě porovnávání střední hodnoty dvou výběrů může dojít k~neshodě rozptylů. 
+
+Pokud se výběrové rozptyly liší, vypočtená $T$ statistika nemá Studentovo rozdělení, což může velmi negativně ovlivnit platnost testu. Předpoklady, kterým je nutno vyhovět pro zajištění korektního chování testů, jsou uvedeny níže \parencite{Ramsey2009}.
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        Test & Normální rozdělení & Shoda rozptylů & Nezávislost výběrů \\
+        \midrule
+        Jednovýběrový & Ano & N/A~& Ano \\
+        Párový t-test & Ano & N/A~& Ano \\
+        Dvouvýběrový & Ano & Ano & Ano \\
+        Welchův~& Ano & Ne & Ano \\
+        Permutační & Ne & Ne & Ano \\
+        \bottomrule
+    \end{tabular}
+    \caption{Předpoklady statistických testů}
+    \label{tab:predpoklady}
+\end{table}
+
+
+
+Statistický test je robustní vůči~porušení konkrétního předpokladu, jestliže zůstává platný i~pokud není daný předpoklad splněn. Pokud víme, že nulová hypotéza platí, tak je test platný, pokud 95$\%$ interval spolehlivosti obsahuje testovaný parametr v~95 $\%$ případů, což je vhodné pro ověření robustnosti t testů. Ekvivalentně je test platný také pokud je p-hodnota menší než hladina významnosti, právě v~5 $\%$ případů, při~hladině významnosti $\alpha = 0,05$. Tento způsob je vhodnější pro ověření robustnosti permutačního testu.
+
+\section{Anglicky}
+
+\section{Introduction to Two-Sample Tests}
+
+When comparing the means of two independent samples, several statistical methods are available, each with specific assumptions and properties. The most widely used approaches are the two-sample t-test, Welch's t-test, and the permutation test. This section provides an overview of these methods, their assumptions, and their application in hypothesis testing.
+
+\subsection{Two-Sample t-Test}
+
+The two-sample t-test is a classical method for comparing the means of two independent groups. It assumes that both samples are drawn from normal distributions with equal variances and that the observations are independent. The test evaluates whether the difference in sample means is statistically significant, typically using a t-distribution with $m+n-2$ degrees of freedom. If the test statistic exceeds the critical value, the null hypothesis of equal means is rejected \parencite{Andel2007,mala}.
+
+\subsection{Welch's t-Test}
+
+When the assumption of equal variances is not met, Welch's t-test offers a robust alternative. This test allows for unequal variances between groups and adjusts the degrees of freedom accordingly. Like the standard t-test, it assumes normality and independence, but is less sensitive to heterogeneity of variances \parencite{WELCH1947,Andel2007}.
+
+\subsection{Permutation Test}
+
+If the normality assumption is questionable, or a non-parametric approach is preferred, the permutation test provides a flexible alternative. This test compares the observed difference in means to the distribution of differences obtained by randomly reallocating the data between groups. The permutation test requires only independence of observations and does not assume normality or equal variances, making it especially useful for small samples or unknown distributions \parencite{Edgington2007}.
+
+\subsection{Assumptions and Robustness}
+
+The validity of each test depends on its underlying assumptions. Table~\ref{tab:predpoklady} summarizes the requirements for each method. Violation of the normality assumption affects the derivation of the test statistic's distribution, making it impossible to determine exact critical values. However, according to the central limit theorem, the distribution of the sample mean approaches normality as sample size increases, mitigating the impact of non-normality for large samples. When variances are unequal, the two-sample t-test is no longer valid, and Welch's test should be used. The permutation test remains valid regardless of the shape of the underlying distributions, provided the samples are independent.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        Test & Normality & Equal Variances & Independence \\
+        \midrule
+        Two-sample t-test & Yes & Yes & Yes \\
+        Welch's test & Yes & No & Yes \\
+        Permutation test & No & No & Yes \\
+        \bottomrule
+    \end{tabular}
+    \caption{Assumptions of statistical tests}
+    \label{tab:predpoklady_en}
+\end{table}
+
+A test is considered robust to a particular assumption if its validity is not substantially affected when that assumption is violated. For example, the two-sample t-test is relatively robust to moderate deviations from normality, especially for large samples, but is sensitive to unequal variances. The permutation test is robust to both non-normality and heteroscedasticity, making it a flexible tool for hypothesis testing in a wide range of scenarios.
+
+\section*{Distributions Used in the Simulation Study}
+
+To comprehensively evaluate the performance of statistical tests under various conditions, the simulation study employs several probability distributions that represent both standard and non-standard data scenarios. The following distributions are considered: the normal distribution, the truncated normal distribution, Student’s $t$-distribution, and the skew normal distribution.
+
+\textbf{Normal Distribution.} The normal distribution, denoted as $N(\mu, \sigma^2)$, is fundamental in statistics due to its central role in the central limit theorem and its frequent appearance in natural and social phenomena. It is characterized by the probability density function \[ f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right), \quad x \in \mathbb{R}, \] where $\mu$ is the mean and $\sigma^2$ is the variance. The normal distribution is symmetric, unimodal, and fully described by its first two moments.
+
+\textbf{Truncated Normal Distribution.} The truncated normal distribution arises when a normal random variable is restricted to a finite interval $[a, b]$. This is relevant in practical situations where observed values cannot exceed certain bounds. The probability density function for a truncated normal variable $X \sim N(\mu, \sigma^2)$ truncated to $[a, b]$ is given by \[ f(x) = \frac{1}{\sigma} \frac{\varphi\left(\frac{x-\mu}{\sigma}\right)}{\Phi\left(\frac{b-\mu}{\sigma}\right) - \Phi\left(\frac{a-\mu}{\sigma}\right)}, \quad x \in [a, b], \] where $\varphi(\cdot)$ and $\Phi(\cdot)$ denote the standard normal density and cumulative distribution functions, respectively. Truncation alters both the mean and variance, resulting in a distribution with lighter tails and reduced influence of outliers.
+
+\textbf{Student’s $t$-Distribution.} The Student’s $t$-distribution, denoted as $t(n)$ for $n$ degrees of freedom, is widely used for modeling data with heavier tails than the normal distribution, particularly when the sample size is small or the population variance is unknown. Its probability density function is \[ f(x) = \frac{\Gamma\left(\frac{n+1}{2}\right)}{\sqrt{n\pi},\Gamma\left(\frac{n}{2}\right)} \left(1 + \frac{x^2}{n}\right)^{-\frac{n+1}{2}}, \quad x \in \mathbb{R}, \] where $\Gamma(\cdot)$ is the gamma function. The $t$-distribution is symmetric about zero, with heavier tails than the normal distribution, and converges to the normal distribution as $n$ increases.
+
+\textbf{Skew Normal Distribution.} The skew normal distribution extends the normal distribution by introducing a shape parameter $\epsilon$ that controls skewness, allowing for the modeling of asymmetric data. Its probability density function is \[ f(x) = 2\varphi(x)\Phi(\epsilon x), \quad x \in \mathbb{R}, \] where $\epsilon \in \mathbb{R}$ determines the direction and degree of skewness. For $\epsilon = 0$, the distribution reduces to the standard normal. Positive values of $\epsilon$ produce right-skewness, while negative values induce left-skewness. The skew normal distribution is useful for simulating data with systematic asymmetry.
+
+\medskip
+
+These distributions collectively enable the simulation study to assess the robustness and sensitivity of statistical procedures under a range of realistic and challenging data-generating mechanisms, including symmetry, heavy tails, bounded support, and skewness.
+
+\section*{Verze 2 Distributions Used in the Simulation Study}
+
+In order to assess the robustness of statistical tests under various data conditions, the simulation study utilizes several types of probability distributions. Each distribution was chosen to represent a specific scenario that may occur in practice, such as symmetry, skewness, heavy or light tails, and bounded support.
+
+The \textbf{normal distribution} serves as the baseline for most simulations. It is widely used in statistics due to its theoretical properties and frequent occurrence in real-world data. In the simulations, samples were generated from the standard normal distribution to represent ideal conditions where the assumptions of parametric tests are fully met.
+
+To explore the impact of deviations from normality, the study also includes the \textbf{truncated normal distribution}. This distribution is created by restricting a normal variable to a finite interval, effectively removing extreme values (outliers). In the simulations, truncation was applied to the standard normal distribution, with the interval chosen to reflect practical data limitations. This allows for the evaluation of test performance when the data are more concentrated and lack heavy tails.
+
+The \textbf{Student’s $t$-distribution} was used to generate data with heavier tails than the normal distribution, which is common in real datasets with more extreme values. In the simulation study, samples from the $t$-distribution with various degrees of freedom were used to assess how well statistical tests maintain their reliability when the data are prone to outliers or have higher variability. Additionally, the $t$-distribution is central to the construction of the $t$-test itself, as the test statistic under the null hypothesis follows this distribution when the population variance is unknown.
+
+To investigate the effect of asymmetry, the \textbf{skew normal distribution} was included. This distribution introduces a skewness parameter to the normal distribution, allowing the simulation of data that are not symmetric. By varying the skewness parameter, the study examines how increasing levels of skewness influence the accuracy and reliability of statistical tests.
+
+By generating samples from these distributions, the simulation study systematically evaluates the sensitivity of statistical methods to violations of their underlying assumptions. This approach provides practical insights into the conditions under which standard tests remain valid and when alternative methods may be necessary.
+
+\section{Design of the Simulation Study}
+
+The simulation study was designed to systematically evaluate the reliability of various statistical tests under different conditions of data normality and sample size. The primary objective was to assess the robustness of the one-sample t-test, paired t-test, two-sample t-test, Welch's test, and the permutation test when applied to samples drawn from both normal and non-normal distributions.
+
+To achieve this, several types of distributions were considered: mildly, moderately, and strongly skewed distributions, distributions with heavy tails, truncated normal distributions, and the standard normal distribution. For each distribution, the theoretical mean was determined, ensuring that the null hypothesis held true in all simulated scenarios. In the case of skewed and truncated distributions, the theoretical mean was derived analytically or referenced from relevant literature.
+
+The simulation procedure involved generating random samples of varying sizes (5, 10, 25, 50, and 100 observations) from each distribution. For each combination of distribution type and sample size, 1000 independent replications were performed. The relevant statistical test was then applied to each sample, with the significance level (($\alpha$)) set at 0.05, 0.01, and 0.10 in separate experiments. For the permutation test, 1000 permutations were used to compute the p-value.
+
+The main outcome measure was the proportion of confidence intervals (or p-values) that correctly included the theoretical mean, reflecting the empirical Type I error rate of each test. Results were summarized in tabular form, displaying the percentage of intervals containing the true mean for each scenario.
+
+This design allows for a comprehensive comparison of test reliability across a range of realistic data conditions, highlighting the sensitivity of classical and nonparametric tests to violations of normality and the presence of outliers. The findings provide practical guidance for the selection of appropriate statistical methods in empirical research where the assumption of normality may not hold.
+
+In addition to evaluating the empirical Type I error rate, the simulation study also investigated the power of the tests, that is, the probability of correctly rejecting the null hypothesis when it is false. For this purpose, the simulations were repeated under scenarios where the true mean (or difference in means) differed from the value specified in the null hypothesis by a parameter $\delta$. By systematically varying $\delta$ across a range of values, the power function of each test was estimated for different sample sizes and distribution types. This approach allowed for a detailed assessment of how the ability to detect true effects depends on the underlying distribution, sample size, and the magnitude of the effect. The results provide insight into the practical sensitivity of each test and inform recommendations for their use in empirical research.
+
+\section{Effects of Assumptions Violation on Statistical Tests}
+
+\subsection{Effects on Test Size}
+
+The simulation study revealed several important findings regarding the impact of violating key assumptions of statistical tests, particularly normality and homogeneity of variances. For one-sample tests, the results demonstrated that the classical t-test maintains reasonable robustness to violations of normality when sample sizes exceed 50 observations. The empirical Type I error rates remained close to the nominal significance levels ($\alpha = 0.01, 0.05, 0.10$) under these conditions. However, for smaller sample sizes ($n < 30$), departures from normality led to notable distortions in test size, particularly when data exhibited substantial skewness or heavy tails.
+
+For two-sample comparisons, the interplay between unequal variances and sample sizes emerged as a critical factor. When sample sizes were equal, both Student's t-test and Welch's test maintained adequate control of Type I error rates, even under moderate violations of the homoscedasticity assumption. However, under unequal sample sizes combined with unequal variances, the classical Student's t-test showed significant size distortions, with empirical error rates exceeding the nominal level by up to 8 percentage points in extreme cases.
+
+The permutation test demonstrated remarkable stability in maintaining the nominal significance level across various distributional shapes and variance structures. Even in small samples ($n = 10$), the empirical Type I error rates remained within 2 percentage points of the nominal level, regardless of the underlying distribution. This robustness, however, comes at the cost of increased computational complexity, particularly for larger sample sizes.
+
+\subsection{Effects on Test Power}
+
+The investigation of test power revealed complex interactions between sample size, effect size, and violations of assumptions. Under normality and homoscedasticity, all three tests (Student's, Welch's, and permutation) showed similar power characteristics, with power increasing predictably with both sample size and effect size. However, notable differences emerged under various violations of assumptions.
+
+For skewed distributions, the power of the classical t-test was substantially reduced in small samples ($n < 30$), particularly for detecting small to moderate effects ($\delta < 0.5$). The Welch's test maintained better power characteristics under these conditions, showing only modest reductions in power compared to the ideal normal case. The permutation test demonstrated particularly strong performance in detecting differences under skewed conditions, often achieving higher power than both parametric alternatives.
+
+Under heavy-tailed distributions, all tests showed reduced power compared to the normal case, but the magnitude of this reduction varied considerably. The classical t-test suffered the largest power loss, while the permutation test showed the smallest reduction in power, particularly for moderate to large effect sizes ($\delta > 0.8$). This pattern was consistent across different sample sizes, though the differences became less pronounced with larger samples ($n > 50$).
+
+The presence of unequal variances had a particularly notable impact on power when combined with unequal sample sizes. When the larger sample was paired with the larger variance, both parametric tests showed reduced power compared to the homoscedastic case. However, when the larger sample was paired with the smaller variance, the Welch's test maintained better power characteristics than the Student's t-test, especially for small to moderate effect sizes.
+
+The simulation results suggest that for practical applications, researchers should carefully consider sample size and potential violations of assumptions when selecting a testing procedure. For small samples ($n < 30$) or when normality is questionable, the permutation test offers a robust alternative that maintains both size and power. For larger samples, Welch's test provides a good compromise between computational simplicity and robustness to violations of assumptions, particularly when variances may be unequal. The classical Student's t-test should be used with caution when sample sizes are small or assumptions are violated, as it may lead to both inflated Type I error rates and reduced power to detect true effects.

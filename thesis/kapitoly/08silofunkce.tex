@@ -1,0 +1,250 @@
+\newpage
+
+\section{Síla testů}
+
+Síla testu vyjadřuje pravděpodobnost, že statistický test správně zamítne nulovou hypotézu $H_0$, za platnosti alternativní hypotézy $H_1$. Sílu testu vypočteme jako $1-\beta$, kde $\beta$ je chybou druhého druhu. Simulace spolehlivosti testů byly vytvořeny za předpokladu platnosti nulové hypotézy. Náhodně generované výběry měli stejný parametr střední hodnoty. Simulace zobrazující sílu testu jsou vytvářeny za skutečnosti, že nulová hypotéza není platná. Funkce v~$R$ simulující sílu testu jsou stejné jako v~předchozí kapitole, ale při generování jednoho z~výběrů je k~parametru střední hodnoty přičteno číslo $delta$, které autor zvolil v~rozsahu od -7 do 7. $Delta$ je tedy rozdíl středních hodnot výběrů $\mu_1$ a~$\mu_2$, v~případě silofunkce dvouvýběrového t-testu a~rozdíl $\mu$ a~$\mu_0$, v~případě silofunkce jednovýběrového t-testu. Pokud je $delta$ rozdílná od nuly je nulová hypotéza neplatná a~střední hodnoty výběrů se liší o~právě tuto hodnotu. Postupným dosazením rozdílných hodnot $delta$ autor vykreslil silofunkci testů v~různých scénářích. Síla testu a~tvar silofunkce jsou ovlivněny zejména velikostí výběrů, rozdílu jejich středních hodnot, rozptylů a~charakteru rozdělení výběrů. Veškeré silofunkce platí pro zvolenou hladinu významnosti 5 \%. Pokud se tedy realita od nulové hypotézy neliší nebo se liší velmi málo ($delta$ je blízká 0), očekáváme hodnotu síly testu blízko 0,05. Hodnota 0,05 je v~grafech níže zaznačena červenou přerušovanou čarou. Síla testu se zvyšuje s~rostoucí vzdáleností $delty$ od nuly.
+
+\newpage
+
+\subsection{Jednovýběrový t-test}
+
+První silofunkce (obrázek \ref{silofunkce1}) zobrazuje sílu jednovýběrového t-testu v~případech, které autor vyhodnotil dle tabulky \ref{jeden_vyber_tabulka} jako nejkritičtější. Jedná se o~testování výběru ze zkoseného rozdělení a~z~rozdělení s~těžkými konci. Pro ilustraci správného fungování testu autor v~grafu níže také zaznačil silofunkci při původu výběru z~normálního rozdělení (zelená silofunkce). Nejvíce nepřesný byl test při 5 generovaných pozorováních, které také autor zvolil jako velikost výběrů pro následující simulaci. Zkosené rozdělení odpovídá silně zkosenému, tedy s~parametrem $\epsilon = 10$.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xlabel={Delta},
+      ylabel={Síla testu},
+      grid=both,
+      width=10cm,
+      height=9cm,
+      xmin=-7.5,
+      xmax=7.5,
+      legend pos=south east,
+    ]
+      \addplot [only marks, red, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=1, header=false] {fig/power_jeden.csv};
+      \addlegendentry{Zkosené}
+      
+      \addplot [only marks, blue, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=2,header=false] {fig/power_jeden.csv};
+      \addlegendentry{Těžké}
+      
+      \addplot [only marks, green, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=3, header=false] {fig/power_jeden.csv};
+      \addlegendentry{Normální}
+      \addplot [domain=-7.5:7.5, red, dashed, thick] {0.05};
+    \end{axis}
+  \end{tikzpicture}
+\caption{Síla jednovýběrového t-testu při původu výběrů z~různých rozdělení při 5\% hladině významnosti, velikost výběru $n=5$}
+\label{silofunkce1}
+\end{figure}
+
+Zelená křivka zobrazuje silofunkci jednovýběrového t-testu v~ideálních podmínkách. Při testování výběru ze zkoseného rozdělení má sice test větší sílu, ale dle tabulky \ref{jeden_vyber_tabulka} není test spolehlivý a~větší síla je způsobena podhodnocováním. Pokud výběr pochází ze silně zkoseného rozdělení, test velmi nadhodnocuje chybu prvního druhu a~na celém simulovaném intervalu je výrazně méně silný, než jednovýběrový t-test v~ideálním scénáři. Test je tedy poměrně citlivý na porušení předpokladů a~jeho síla je negativně ovlivněna jejich porušením.
+
+
+
+\newpage
+
+\subsection{Předpoklad normality}
+
+
+Následující scénář ukazuje sílu testů při splnění předpokladů, což je vhodné pro ilustrování efektů porušení předpokladů na silofunkce testů. Autor generoval dva náhodné výběry z~normálního rozdělení se stejnými rozptyly. Střední hodnota druhého výběru byla měněna hodnotou $delta$. Jako velikost výběrů generovaných ze specifikovaných rozdělení autor zvolil 10 pozorování z~důvodu zvýraznění důsledků porušení předpokladů v~ostatních simulacích.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        xlabel={Delta},
+        ylabel={Síla testu},
+        grid=both,
+        width=10cm,
+        height=9cm,
+        xmin=-7.5,
+        xmax=7.5,
+        legend pos=south east,
+      ]
+        \addplot [only marks, red, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=1, header=false] {fig/power_default.csv};
+        \addlegendentry{Dvouvýběrový}
+        
+        \addplot [only marks, blue, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=2,header=false] {fig/power_default.csv};
+        \addlegendentry{Welchův}
+        
+        \addplot [only marks, green, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=3, header=false] {fig/power_default.csv};
+        \addlegendentry{Permutační}
+        \addplot [domain=-7.5:7.5, red, dashed, thick] {0.05};
+      \end{axis}
+    \end{tikzpicture}
+  \caption{Síla testů při stejné velikosti výběrů a jejich původu z normálních rozdělení se stejným rozptylem při 5\% hladině významnosti}
+  \label{silofunkce_default}
+\end{figure}
+
+
+
+Pokud nedošlo k~porušení předpokladů, je chování testů totožné a~jejich síla stejná. Hodnota síly testů při $delta$ rovné 0 odpovídá doplňku k~hodnotě z~tabulek v~předchozí kapitole. Dvouvýběrový t-test má tady sílu 0,041, při stejné střední hodnotě normálního rozdělení, ze kterého pochází výběry. Se zvětšujícím se rozdílem středních hodnot dochází k~navyšování sil testů. Síly všech testů jsou blízké 1 (nebo také 100 \%) při rozdílu středních hodnot větších než 2. Při platnosti nulové hypotézy jsou všechny testy spolehlivé (kapitola \ref{pred_rozptyl}) a~při její neplatnosti je silofunkce testů totožná.
+
+
+\newpage
+
+Porušení normality zhoršuje přesnost testů v~případě původu výběrů ze zkoseného rozdělení a~rozdělení s~těžkými konci. Tento jev je nejvýraznější při 5 generovaných pozorováních, což odpovídá velikosti generovaných výběrů, na základě kterých autor nasimuloval následující silofunkce.
+
+Dvouvýběrový a~Welchův test byly nejméně spolehlivé při jejich aplikaci na dva výběry z~rozdělení s~těžkými konci, a~to z~důvodu, že předpokládají normalitu. Nespolehlivé byly především při nízké velikosti výběrů. Následující silofunkce zobrazuje sílu testů při 5-ti pozorováních. Za platnosti nulové hypotézy Welchův a~dvouvýběrový t-test velmi nadhodnocovaly chybu prvního druhu. Permutační test je za těchto podmínek jediným spolehlivým a~také dosahuje nejvyšší síly.
+
+
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xlabel={Delta},
+      ylabel={Síla testu},
+      grid=both,
+      width=10cm,
+      height=9cm,
+      xmin=-7.5,
+      xmax=7.5,
+      legend pos=south east,
+    ]
+      \addplot [only marks, red, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=1, header=false] {fig/power_tails.csv};
+      \addlegendentry{Dvouvýběrový}
+      
+      \addplot [only marks, blue, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=2,header=false] {fig/power_tails.csv};
+      \addlegendentry{Welchův}
+      
+      \addplot [only marks, green, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=3, header=false] {fig/power_tails.csv};
+      \addlegendentry{Permutační}
+      \addplot [domain=-7.5:7.5, red, dashed, thick] {0.05};
+    \end{axis}
+  \end{tikzpicture}
+\caption{Síla testů při původů výběrů z~rozdělení s~těžkými konci při 5\% hladině významnosti, velikost výběrů $n_1 = n_2 = 5$}
+\end{figure}
+
+\newpage
+
+Původ výběrů ze zkoseného normálního rozdělení o~5 pozorováních nezapříčiní žádné komplikace ve spolehlivosti testů. Jejich silofunkce jsou totožné a~síla testů odpovídá výchozímu scénáři (Obrázek \ref{silofunkce_default}). 
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xlabel={Delta},
+      ylabel={Síla testu},
+      grid=both,
+      width=10cm,
+      height=9cm,
+      xmin=-7.5,
+      xmax=7.5,
+      legend pos=south east,
+    ]
+      \addplot [only marks, red, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=1, header=false] {fig/power_skewed.csv};
+      \addlegendentry{Dvouvýběrový}
+      
+      \addplot [only marks, blue, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=2,header=false] {fig/power_skewed.csv};
+      \addlegendentry{Welchův}
+      
+      \addplot [only marks, green, mark=*,
+      mark size=1.5pt] table [col sep=comma, x index=0, y index=3, header=false] {fig/power_skewed.csv};
+      \addlegendentry{Permutační}
+      \addplot [domain=-7.5:7.5, red, dashed, thick] {0.05};
+    \end{axis}
+  \end{tikzpicture}
+\caption{Síla testů při původu výběrů ze zkoseného normálního rozdělení při 5\% hladině významnosti}
+\end{figure}
+
+
+\newpage
+
+\subsection{Předpoklad shodnosti rozptylů}
+
+Nerovnost rozptylů je dalším faktorem způsobujícím nespolehlivost testů. Prvním zkoumaným scénářem je rovnost rozptylů a~zároveň nerovnost velikostí výběrů. První testovaný výběr pochází z~normálního rozdělení se střední hodnotou 0, rozptylem 1 a~velikost tohoto výběru $n_1=10$. Rozdělení druhého výběru má stejný rozptyl, střední hodnotu rovnou $delta$, ale nabývá velikosti $n_2 = 40$.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        xlabel={Delta},
+        ylabel={Síla testu},
+        grid=both,
+        width=10cm,
+        height=9cm,
+        xmin=-7.5,
+        xmax=7.5,
+        legend pos=south east,
+      ]
+        \addplot [only marks, red, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=1, header=false] {fig/power_var.csv};
+        \addlegendentry{Dvouvýběrový}
+        
+        \addplot [only marks, blue, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=2,header=false] {fig/power_var.csv};
+        \addlegendentry{Welchův}
+        
+        \addplot [only marks, green, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=3, header=false] {fig/power_var.csv};
+        \addlegendentry{Permutační}
+        \addplot [domain=-7.5:7.5, red, dashed, thick] {0.05};
+      \end{axis}
+    \end{tikzpicture}
+  \caption{Síla testů při velikostech výběrů 10 a~40 a~stejných rozptylech při 5\% hladině významnosti}
+\end{figure}
+
+ Spolehlivost všech testů je za těchto podmínek velmi dobrá (kapitola \ref{pred_rozptyl}) a~silofunkce testů jsou totožné. Jejich síla je ale menší než v~případě, kdy nedošlo k~porušení předpokladů. Pokud jsou testovány výběry o~rozdílné velikosti, tak sice nedochází k~porušení předpokladů testů, ale testy jsou méně silné.
+
+
+\newpage
+
+
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        xlabel={Delta},
+        ylabel={Síla testu},
+        grid=both,
+        width=10cm,
+        height=9cm,
+        xmin=-7.5,
+        xmax=7.5,
+        legend pos=south east,
+      ]
+        \addplot [only marks, red, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=1, header=false] {fig/power_both.csv};
+        \addlegendentry{Dvouvýběrový}
+        
+        \addplot [only marks, blue, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=2,header=false] {fig/power_both.csv};
+        \addlegendentry{Welchův}
+        
+        \addplot [only marks, green, mark=*,
+        mark size=1.5pt] table [col sep=comma, x index=0, y index=3, header=false] {fig/power_both.csv};
+        \addlegendentry{Permutační}
+        \addplot [domain=-7.5:7.5, red, dashed, thick] {0.05};
+      \end{axis}
+    \end{tikzpicture}
+  \caption{Síla testů při velikostech výběrů 10 a~40 a~poměru rozptylů $1/4$ při 5\% hladině významnosti}
+\end{figure}
+
+Spolehlivost dvouvýběrového a~permutačního testu selhává při rozdílu rozptylů výběrů. Silofunkce výše zobrazují scénář, kdy je poměr rozptylů prvního a~druhého výběru $1/4$. Velikost prvního výběru $n_1 = 10$, druhého $n_2 = 40$. Testy sice mají větší sílu než Welchův test, ale nedosahují spolehlivých výsledků při platnosti nulové hypotézy. V~tomto případě nebyly porušeny předpoklady Welchova testu a~test dosahuje síly dle očekávání. Síla Welchova testu v~případě nerovnosti rozptylů je identická jeho síle při rovnosti rozptylů výběrů.
+
+
+
+
+
+
+
+
+
+
+
+

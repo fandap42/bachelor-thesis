@@ -1,0 +1,323 @@
+---
+title: "Jiné rozptyly"
+author: "František Pavlík"
+date: "2024-12-10"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r include=FALSE}
+library(tidyverse)
+library(knitr)
+options(scipen=5)
+```
+
+
+```{r}
+kombinace_parametru <- list(
+  list(sd1 = 4, sd2 = 1),
+  list(sd1 = 2, sd2 = 1),
+  list(sd1 = 1, sd2 = 1),
+  list(sd1 = 1, sd2 = 2),
+  list(sd1 = 1, sd2 = 4)
+)
+
+pocet1_val <- c(10,10,10,100,100,100)
+pocet2_val <- c(10,20,40,100,200,400)
+```
+
+
+# 5 % hladina
+
+## Student
+
+
+```{r}
+student <- function(pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = T)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+n <- 1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, student(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2)))
+  })
+}
+
+kable(vysledky, caption = "Dvou student, jine rozptyly, 5%")
+
+```
+
+
+## Welch
+
+```{r}
+
+welch <- function(pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = F)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+n <-1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, welch(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2)))
+  })
+}
+
+kable(vysledky, caption = "Welch, jine rozptyly, 5%")
+
+
+```
+
+
+## Permutace
+
+Postup permutačního testu podle [LibreTexts – The randomization test](https://stats.libretexts.org/Bookshelves/Applied_Statistics/Answering_Questions_with_Data_-__Introductory_Statistics_for_Psychology_Students_(Crump)/05%3A_Foundations_for_inference/5.06%3A_The_randomization_test_(permutation_test)).
+
+```{r}
+
+permutace <- function(pocet1, pocet2, sd1, sd2, n = 1000) {
+  
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet1]) - mean(full_sample[(pocet1+1):(pocet1+pocet2)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+n <- 1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, permutace(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2))>0.05)
+  })
+}
+
+kable(vysledky, caption = "Permutace, jine rozptyly, 5 %")
+```
+
+
+# 1 % hladina
+
+
+## Student
+
+
+```{r}
+student <- function(pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = T, conf.level = 0.99)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+n <- 1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, student(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2)))
+  })
+}
+
+kable(vysledky, caption = "Dvou student, jine rozptyly, 1%")
+
+
+```
+
+## Welch
+
+```{r}
+
+welch <- function(pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = F, conf.level = 0.99)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+n <-1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, welch(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2)))
+  })
+}
+
+kable(vysledky, caption = "Welch, jine rozptyly, 1%")
+
+
+```
+
+## Permutace
+
+```{r}
+
+permutace <- function(pocet1, pocet2, sd1, sd2, n = 1000) {
+  
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet1]) - mean(full_sample[(pocet1+1):(pocet1+pocet2)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+n <- 1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, permutace(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2))>0.01)
+  })
+}
+
+kable(vysledky, caption = "Permutace, jine rozptyly, 1%")
+
+
+```
+
+# 10 % hladina
+
+
+## Student
+
+
+```{r}
+student <- function(pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = T, conf.level = 0.9)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+n <- 1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, student(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2)))
+  })
+}
+
+kable(vysledky, caption = "Dvou student, jine rozptyly, 10%")
+
+
+```
+
+## Welch
+
+```{r}
+
+welch <- function(pocet1, pocet2, sd1, sd2) {
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  interval<- t.test(sample1, sample2, var.equal = F, conf.level = 0.9)$conf.int
+  
+  return(0 >= interval[1] &  0 <= interval[2])
+}
+
+n <-1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, welch(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2)))
+  })
+}
+
+kable(vysledky, caption = "Welch, jine rozptyly, 10%")
+
+
+```
+
+## Permutace
+
+```{r}
+
+permutace <- function(pocet1, pocet2, sd1, sd2, n = 1000) {
+  
+  sample1 <- rnorm(pocet1, 0, sd1)
+  sample2 <- rnorm(pocet2, 0, sd2)
+  
+  rozdil_puvodni <- mean(sample1)- mean(sample2)
+  rozdil <- numeric(n)
+  
+  for (i in 1:n) {
+    full_sample <- sample(c(sample1,sample2))
+    rozdil[i] <- mean(full_sample[1:pocet1]) - mean(full_sample[(pocet1+1):(pocet1+pocet2)])
+  }
+  
+  p_hodnota <- mean(abs(rozdil) >= abs(rozdil_puvodni))
+  return(p_hodnota)
+}
+
+n <- 1000
+
+vysledky <- array(0, dim = c(6,5))
+
+for (i in 1:length(pocet1_val)) {
+  vysledky[i,] <- sapply(kombinace_parametru, function(param) {
+    mean(replicate(n, permutace(pocet1_val[i], pocet2_val[i], param$sd1, param$sd2))>0.1)
+  })
+}
+
+kable(vysledky, caption = "Permutace, jine rozptyly, 10%")
+
+
+```
+
+
+
+
+
+
+
+

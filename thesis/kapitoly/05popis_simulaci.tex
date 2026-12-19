@@ -1,0 +1,151 @@
+\chapter{Simulační studie}
+
+
+
+Parametrické statistické testy jsou v~praxi hojně využívaným prostředkem, zejména pro jejich přesnost a~jednoduchost interpretace. Tyto vlastnosti jsou důsledkem poměrně silných předpokladů, které může být těžké v~praxi splnit. Pomocí simulační studie autor kvantifikoval důsledky porušení předpokladů testů a~ověřil, zda alternativní metody poskytují v~neideálních scénářích spolehlivější výsledky. Prostřednictvím simulací z~uměle generovanými daty je možné izolovat vlivy nestejných rozptylů, asymetrie rozdělení a~velikosti výběrů na přesnost a~sílu testů.
+
+Veškeré simulace autor vytvořil v~jazyce \textit{R} \parencite{R_stats}   . Testy vycházející ze Studentova testu, byly vyhodnoceny pomocí funkce \textit{t.test} z~balíčku \textit{stats} \parencite{R_stats}.
+%Úpravou parametru \textit{var.equal} je možné specifikovat, zda se jedná o~Welchův~nebo Studentův~dvouvýběrový test. 
+Jedním z~výstupů této funkce je konfidenční interval. Testy autor posoudil podle procenta konfidenčních intervalů, které obsahují teoretickou střední hodnotu. Při~splnění předpokladů a~za platnosti nulové hypotézy, 95\% konfidenční interval bude obsahovat teoretickou střední hodnotu právě v~95 \% případů a~jakékoliv odchylky jsou zapříčiněny porušením některého z~předpokladů. Permutační test autor vytvořil na základě teorie popsané v~kapitole \ref{teo_permutace}, výstupem simulace je procento $p$ hodnot vyšších než zvolená hladina spolehlivosti. Toto procento by se co nejvíce mělo přiblížit 95 \% v~případě zvolené 5\% hladiny významnosti. Veškeré simulace autor provedl na 1, 5 a~10\% hladině významnosti a~za použití 1000 replikací, což je podobný počet, který byl použit v~publikaci, ze které simulace vychází \parencite{Ramsey2009}.
+
+
+\newpage
+
+\section{Předpoklad normality} \label{normalita}
+
+% Začít jaké jsou používaný rozdělení a~ty grafy
+
+Hlavním předpokladem představených parametrických testů je původ výběru z~normálního rozdělení. Ověření tohoto předpokladu může být složitým úkolem a~v~praktických aplikacích je možné narazit na případy, kdy je vhodné použít parametrické testy i~v~případě nejistého původu výběru. Pomocí simulační studie bude autor porovnávat spolehlivost testů při jejich aplikaci na výběry z nenormálních rozdělení. Nenormální rozdělení reprezentují tři~zkosené rozdělení, rozdělení s~krátkými a~těžkými konci.
+
+
+Jako zkosené rozdělení autor využil zkosené normální rozdělení (\ref{skewed}). Zkosené normální rozdělení autor generuje pomocí knihovny \textit{sn} \parencite{R_sn}. Rozdílné tvary pravděpodobnostních funkcí, které zapříčiňuje měnící se parametr $\alpha$ (dále značený jako $\epsilon$), jsou zachyceny níže. Náhodný výběr ze zkoseného normálního rozdělení je výstupem funkce \textit{rsn} z~knihovny \textit{sn} \parencite{R_sn}. Parametr funkce $n$ určuje velikost výběru. Autor bude generovat výběry o~velikosti 5, 10, 25, 50 a~100. Parametry $xi$ a~$omega$ specifikují střední hodnotu a~rozptyl normálního rozdělení, které je základem zkoseného rozdělení. Ve všech případech autor vychází z~normovaného normálního rozdělení, parametry jsou tedy 0 a~1. Prominenci zkosení upravuje parametr $alpha$, za který autor dosadil hodnoty 2, 5, 10. V~tabulkách s~výsledky budou různě zkosená rozdělení pojmenovaná jako \uv{mírně}, \uv{středně} a~\uv{silně} zkosená rozdělení.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        xlabel={$x$},
+        ylabel={Hustota pravděpodobnosti},
+        grid=both,
+        width=10cm,
+        height=8cm,
+        xmin=-5.5,
+        xmax=5.5,
+        legend pos=north east,
+      ]
+        % Křivka pro alpha = 2 (x index = 0, y index = 1)
+        \addplot [blue, thick] table [col sep=comma, x index=0, y index=1] {fig/skew_data_multiple.csv};
+        \addlegendentry{$\epsilon = 2$}
+        
+        % Křivka pro alpha = 5 (x index = 0, y index = 2)
+        \addplot [red, thick] table [col sep=comma, x index=0, y index=2] {fig/skew_data_multiple.csv};
+        \addlegendentry{$\epsilon = 5$}
+        
+        % Křivka pro alpha = 10 (x index = 0, y index = 3)
+        \addplot [green, thick] table [col sep=comma, x index=0, y index=3] {fig/skew_data_multiple.csv};
+        \addlegendentry{$\epsilon = 10$}
+      \end{axis}
+    \end{tikzpicture}
+  \caption{Hustota pravděpodobnosti zkosených normálních rozdělení}
+\end{figure}
+
+\newpage
+
+Výběr s~těžkými konci autor vytvořil transformováním náhodné veličiny $X \sim N(0,1)$ na veličinu $Y = X + 6X^3$. Výsledné rozdělení je významně více koncentrované okolo střední hodnoty než normované normální rozdělení. Náhodný výběr z~normovaného normální autor generoval pomocí funkce \textit{norm}, která je součástí základního \textit{R} \parencite{R_stats}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xlabel={$x$},
+      ylabel={Hustota pravděpodobnosti},
+      ymax = 0.85,
+      grid=both,
+      width=10cm,
+      height=8cm,
+      xmin=-5.5,
+      xmax=5.5,
+    ]
+      % Načtení a~vykreslení dat
+      \addplot [blue, thick] table [col sep=comma] {fig/student_t_data.csv};
+    \end{axis}
+  \end{tikzpicture}
+\caption{Hustota pravděpodobnosti transformovaného normálního rozdělení}
+\end{figure}
+
+
+
+Useknuté normální rozdělení (\ref{truncated}) reprezentuje rozdělení s~krátkými konci. Výběr z~tohoto rozdělení autor generuje pomocí funkce \textit{rtruncnorm} z~knihovny \textit{truncnorm}  \parencite{R_trunc}, jejíž parametr $n$ opět určuje velikost výběru. Velikosti výběru jsou pro zachování konzistentnosti stejné jako v~předchozím případě. Stejně jako zkosené rozdělení, i~useknuté vychází z~normálního rozdělení, které je možné specifikovat pomocí parametrů $mu$ a~$sigma$. Jelikož autor vychází z~normovaného normálního rozdělení, tyto parametry jsou rovny 0 a~1. Interval, na který je rozdělení useknuto určují parametr $a$ a~$b$. Autor zvolil interval $[-2, \ 2]$.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xlabel={$x$},
+      ylabel={Hustota pravděpodobnosti},
+      xmin=-5.5, xmax=5.5,
+      ymax=0.85,
+      xtick={-4,-2,0,2,4},
+      grid=both,
+      width=10cm,
+      height=8cm,
+    ]
+    \addplot [
+        blue, thick
+      ] 
+      coordinates {(-5.5,0) (-2,0)};
+
+      % 2) horizontální úsečka y=0 od 2 do xmax
+      \addplot [
+        blue, thick
+      ]
+      coordinates {(2,0) (5.5,0)};
+      \addplot [
+        blue, thick,
+        unbounded coords=jump,
+      ]
+      table [
+        col sep=comma,
+        restrict x to domain=-2:2,
+      ]
+      {fig/truncnorm_data.csv};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Hustota pravděpodobnosti useknutého normálního rozdělení}
+\end{figure}
+
+
+
+
+
+Pokud testovaný výběr pochází s~normovaného normálního rozdělení, tak jsou předpoklady testu splněny. Tento příklad autor také uvede ve výsledcích pro porovnání. Výběr z~normálního rozdělení autor generuje funkcí \textit{rnorm} z~balíčku \textit{stats} \parencite{R_stats}. Jelikož autor generuje výběr z~normovaného normálního rozdělení, není potřeba uvádět žádné parametry kromě velikosti výběru $n$, který opět zůstává stejný.
+
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xlabel={$x$},
+      ylabel={Hustota pravděpodobnosti},
+      ymax = 0.85,
+      grid=both,
+      width=10cm,
+      height=8cm,
+      xmin=-5.5,
+      xmax=5.5,
+    ]
+      % Načtení a~vykreslení dat
+      \addplot [blue, thick] table [col sep=comma] {fig/norm_data.csv};
+    \end{axis}
+  \end{tikzpicture}
+\caption{Hustota pravděpodobnosti normovaného normálního rozdělení}
+\end{figure}
+
+
+
+
+
+
+
+
+
